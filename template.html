@@ -64,7 +64,9 @@ a{color:inherit}
 .glass::after{content:"";position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(115deg,transparent 18%,rgba(255,255,255,.07) 18% 30%,transparent 30% 62%,rgba(255,255,255,.045) 62% 66%,transparent 66%)}
 .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(.3rem,1vw,.7rem);position:relative;padding-top:.35rem}
-.row+.row{margin-top:.35rem}
+.row+.row{margin-top:1.5rem}
+.rowlab{position:absolute;left:0;top:-1.25rem;font-family:var(--cn);font-size:.8rem;letter-spacing:.08em;color:#c5d2e6;background:rgba(255,255,255,.07);padding:.08rem .5rem;border-radius:3px}
+.row:first-child{margin-top:1.2rem}
 .row::after{content:"";position:absolute;left:-1rem;right:-1rem;bottom:2.1rem;height:5px;background:linear-gradient(var(--steel),var(--steel-dark));box-shadow:0 4px 8px rgba(0,0,0,.45);z-index:0}
 
 .slot{position:relative;display:flex;flex-direction:column;align-items:center;text-decoration:none;color:var(--ink);border:0;background:none;font:inherit;cursor:pointer;
@@ -83,7 +85,7 @@ a{color:inherit}
 .tname{font-family:var(--cn);font-size:clamp(.78rem,1.6vw,.95rem);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .st{font-style:normal;font-size:.72rem;font-weight:600;line-height:1.3;color:var(--ink-soft)}
 .st::before{content:"";display:inline-block;width:.5rem;height:.5rem;border-radius:50%;margin-right:.25rem;vertical-align:-.02rem;background:currentColor}
-.st-try{color:#0b7a59}.st-show{color:#a05a00}.st-soon{color:#545a66}
+.st-try{color:#0b7a59}.st-demo{color:#1d4fb8}.st-show{color:#a05a00}.st-soon{color:#545a66}
 .s-soon{cursor:default}
 .s-soon .tag{background:#e9eaee}
 .s-soon .tname{color:var(--ink-soft)}
@@ -157,7 +159,13 @@ a{color:inherit}
 .m-name a:hover{color:var(--body)}
 .m-desc{grid-column:2/4;font-size:.9rem;line-height:1.55;color:var(--ink-soft)}
 .m-price{font-family:var(--disp);font-weight:800;font-size:.95rem;letter-spacing:.06em;color:var(--mint)}
-.m-price.off{color:#8a8f99}
+.m-price.off{color:#6b7280}.m-price.demo{color:#1d4fb8}
+.menu > ol > .m-group{display:block;padding:0;border:0}
+.m-group + .m-group{margin-top:1.4rem}
+.m-group h3{display:flex;align-items:baseline;gap:.5rem;font-family:var(--cn);font-weight:400;font-size:1.25rem}
+.m-group h3 span{font-family:var(--disp);font-weight:900;color:var(--body);font-size:1.1rem}
+.m-group > p{font-size:.85rem;color:var(--ink-soft);margin:.15rem 0 .4rem}
+.m-group ol{list-style:none}
 .note{padding-top:.4rem}
 .note p{font-size:.98rem;line-height:1.75;color:var(--ink-soft);max-width:34ch}
 .note p+p{margin-top:.8rem}
@@ -245,7 +253,9 @@ footer{margin-top:clamp(3rem,8vw,5rem);padding-top:1rem;border-top:1px solid #a9
 
 <script>
 const DATA = {{DATA}};
-const STATUS = {try:"可试用",show:"仅展示",soon:"补货中"};
+const CATS = {{CATS}};
+const STATUS = {try:"可试用",demo:"演示版",show:"仅展示",soon:"补货中"};
+const OPENABLE = s => s === "try" || s === "demo";
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = s => document.querySelector(s);
 const led = $("#led"), ledcap = $("#ledcap"), ticket = $("#ticket"), mouth = $("#mouth"), machine = $("#machine");
@@ -259,13 +269,21 @@ paintDays();
 
 // printed menu
 const ml = $("#menulist");
-Object.entries(DATA).forEach(([code, it]) => {
-  if (it.status === "soon" && code !== "C1") return;
-  const li = document.createElement("li");
-  const name = it.href ? `<a href="${it.href}">${it.name}</a>` : it.name;
-  const price = it.status === "try" ? "免费" : it.status === "show" ? "样品" : "补货中";
-  li.innerHTML = `<span class="m-code">${code === "C1" ? "C" : code}</span><span class="m-name">${name}</span><span class="m-price${it.status === "try" ? "" : " off"}">${price}</span><span class="m-desc">${it.desc}</span>`;
-  ml.appendChild(li);
+CATS.forEach(c => {
+  const items = Object.entries(DATA).filter(([code, it]) => code[0] === c.code && it.status !== "soon");
+  if (!items.length) return;
+  const g = document.createElement("li");
+  g.className = "m-group";
+  g.innerHTML = `<h3><span>${c.code}</span>${c.name}</h3><p>${c.note}</p><ol></ol>`;
+  const ol = g.querySelector("ol");
+  items.forEach(([code, it]) => {
+    const li = document.createElement("li");
+    const name = it.href ? `<a href="${it.href}">${it.name}</a>` : it.name;
+    const price = it.status === "try" ? "免费" : it.status === "demo" ? "演示版" : "样品";
+    li.innerHTML = `<span class="m-code">${code}</span><span class="m-name">${name}</span><span class="m-price${it.status === "try" ? "" : " demo"}">${price}</span><span class="m-desc">${it.desc}</span>`;
+    ol.appendChild(li);
+  });
+  ml.appendChild(g);
 });
 
 let busy = false, buf = "";
@@ -277,7 +295,7 @@ function showTicket(code){
   let art = pkg ? pkg.outerHTML : "";
   let wide = "";
   if (it.status === "show"){ art = '<img src="img/imagestudio.webp" alt="图片工作室生成的样图：一瓶金色精华液" width="320" height="320">'; wide = " wide"; }
-  const act = it.status === "try"
+  const act = OPENABLE(it.status)
     ? `<a class="go" href="${it.href}">打开${ARROW}</a>`
     : `<span class="go" aria-disabled="true">${it.status === "show" ? "正在搬家" : "补货中"}</span>`;
   ticket.innerHTML = `<div class="t-pkg${wide}">${art}</div>
