@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Steven 的 AI 小卖部</title>
+<meta name="description" content="Steven 和 AI 一起做的小游戏、小工具。每一格都能直接打开试用，全部免费。">
+<meta name="theme-color" content="#d4231b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23d4231b'/%3E%3Crect x='6' y='6' width='14' height='20' rx='2' fill='%2316202e'/%3E%3Crect x='22' y='9' width='4' height='3' fill='%23ffd23f'/%3E%3Crect x='22' y='15' width='4' height='2' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/zcool.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Vend CN";src:url(fonts/zcool.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Vend Display";src:url(fonts/bigshoulders.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Vend LED";src:url(fonts/dseg14.woff2) format("woff2");font-display:block}
+
+:root{
+  --wall:#e2e4e0; --wall-seam:#d3d6d1; --floor:#b9bdb6;
+  --body:#d4231b; --body-deep:#a3150e; --body-lit:#ee4334;
+  --ink:#191c22; --ink-soft:#4a4f5a;
+  --glass:#141d2b; --glass-lit:#24344c;
+  --steel:#c9ced5; --steel-dark:#8d96a3;
+  --paper:#fffdf6; --sun:#ffd23f; --led:#ffb21e; --mint:#16a37a;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+  --cn:"Vend CN",var(--sans);
+  --disp:"Vend Display","Vend CN",var(--sans);
+  --ease-out:cubic-bezier(.16,1,.3,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--wall);color:var(--ink);font-family:var(--sans);-webkit-text-size-adjust:100%;scrollbar-color:var(--body) var(--wall)}
+::selection{background:var(--sun);color:var(--ink)}
+::-webkit-scrollbar{width:12px}::-webkit-scrollbar-track{background:var(--wall)}::-webkit-scrollbar-thumb{background:var(--body);border:3px solid var(--wall);border-radius:8px}
+body{min-height:100vh;
+  background:
+    linear-gradient(to bottom,transparent calc(100% - 9rem),var(--floor) calc(100% - 9rem)),
+    repeating-linear-gradient(to bottom,transparent 0 63px,var(--wall-seam) 63px 64px),
+    repeating-linear-gradient(to right,transparent 0 127px,var(--wall-seam) 127px 128px),
+    var(--wall)}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px;border-radius:6px}
+
+.scene{max-width:1040px;margin:0 auto;padding:clamp(1rem,4vw,3rem) clamp(.75rem,3vw,2rem) 3rem}
+
+/* ---------- machine ---------- */
+.machine{position:relative;background:var(--body);border-radius:22px 22px 14px 14px;padding:0 clamp(.75rem,2.4vw,1.5rem) clamp(.75rem,2vw,1.25rem);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.28),inset 0 -6px 0 var(--body-deep),0 30px 50px -18px rgba(40,20,15,.45),0 8px 14px -6px rgba(40,20,15,.35)}
+.machine::after{content:"";position:absolute;left:6%;right:6%;bottom:-14px;height:14px;background:#5d625c;border-radius:0 0 6px 6px;z-index:-1}
+
+.crown{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;padding:clamp(1rem,2.6vw,1.6rem) .25rem clamp(.8rem,2vw,1.1rem)}
+.brand{display:flex;flex-direction:column;gap:.15rem}
+.brand h1{font-family:var(--cn);font-weight:400;font-size:clamp(1.9rem,5.4vw,3.4rem);line-height:1;color:#fff;letter-spacing:.02em;text-shadow:0 3px 0 var(--body-deep)}
+.brand h1 b{font-family:var(--disp);font-weight:900;letter-spacing:.01em;margin-right:.08em}
+.brand p{font-family:var(--disp);font-weight:700;font-size:clamp(.8rem,1.7vw,1rem);letter-spacing:.14em;color:#fff4f2;text-transform:uppercase}
+.badge{flex:none;display:grid;place-items:center;padding:.6rem;width:clamp(4.4rem,10vw,6rem);aspect-ratio:1;border-radius:50%;background:var(--sun);color:var(--ink);transform:rotate(9deg);
+  font-family:var(--cn);font-size:clamp(1rem,2.4vw,1.4rem);line-height:1.05;text-align:center;box-shadow:0 6px 12px -4px rgba(60,10,5,.5)}
+.badge small{display:block;font-family:var(--disp);font-weight:800;font-size:.55em;letter-spacing:.08em}
+
+.front{display:grid;grid-template-columns:minmax(0,1fr) clamp(13rem,26%,15.5rem);gap:clamp(.75rem,2vw,1.25rem)}
+
+/* window */
+.window{background:#0d131d;border-radius:12px;padding:8px;box-shadow:inset 0 0 0 2px var(--body-deep),0 1px 0 rgba(255,255,255,.25)}
+.glass{position:relative;border-radius:8px;overflow:hidden;
+  background:radial-gradient(120% 60% at 50% 0%,var(--glass-lit),var(--glass) 70%);padding:clamp(.6rem,1.6vw,1rem) clamp(.4rem,1.2vw,.8rem) .4rem}
+.glass::before{content:"";position:absolute;inset:0 0 auto;height:6px;background:#f4f8ff;box-shadow:0 0 22px 8px rgba(214,232,255,.35);opacity:.9}
+.glass::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(115deg,transparent 18%,rgba(255,255,255,.07) 18% 30%,transparent 30% 62%,rgba(255,255,255,.045) 62% 66%,transparent 66%)}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(.3rem,1vw,.7rem);position:relative;padding-top:.35rem}
+.row+.row{margin-top:1.5rem}
+.rowlab{position:absolute;left:0;top:-1.25rem;font-family:var(--cn);font-size:.8rem;letter-spacing:.08em;color:#c5d2e6;background:rgba(255,255,255,.07);padding:.08rem .5rem;border-radius:3px}
+.row:first-child{margin-top:1.2rem}
+.row::after{content:"";position:absolute;left:-1rem;right:-1rem;bottom:2.1rem;height:5px;background:linear-gradient(var(--steel),var(--steel-dark));box-shadow:0 4px 8px rgba(0,0,0,.45);z-index:0}
+
+.slot{position:relative;display:flex;flex-direction:column;align-items:center;text-decoration:none;color:var(--ink);border:0;background:none;font:inherit;cursor:pointer;
+  -webkit-tap-highlight-color:transparent;padding-top:.2rem;border-radius:8px;z-index:1}
+.pkg{display:block;width:clamp(3.9rem,11vw,6.6rem);aspect-ratio:100/130;transition:transform .35s var(--ease-out),filter .35s var(--ease-out);
+  filter:drop-shadow(0 10px 8px rgba(0,0,0,.45));transform-origin:50% 100%}
+.free-days{font-family:var(--disp);font-weight:900}.can-sub,.box-word{font-family:var(--disp);font-weight:800;letter-spacing:.06em}
+.pkg svg{display:block;width:100%;height:100%;overflow:visible}
+.pkg.empty{position:relative;filter:none}
+.pkg.empty::after{content:"补货中";position:absolute;inset:18% 8% 6%;display:grid;place-items:center;border:2px dashed rgba(228,233,239,.28);border-radius:8px;color:rgba(228,233,239,.45);font-family:var(--cn);font-size:clamp(.8rem,1.8vw,1.05rem);letter-spacing:.15em}
+.coil{display:block;width:92%;height:clamp(14px,2.4vw,22px);margin-top:-6px;fill:none;stroke:#e4e9ef;stroke-width:1.6;opacity:.85}
+.coil g{transition:transform .7s var(--ease-out)}
+.tag{position:relative;z-index:2;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:.4rem;align-items:center;width:100%;
+  margin-top:.35rem;padding:.3rem .45rem;background:var(--paper);border-radius:4px;box-shadow:0 2px 0 rgba(0,0,0,.35);text-align:left;min-height:2.5rem}
+.tag b{grid-row:1/3;font-family:var(--disp);font-weight:900;font-size:clamp(1.05rem,2.4vw,1.4rem);line-height:1;color:var(--body)}
+.tname{font-family:var(--cn);font-size:clamp(.78rem,1.6vw,.95rem);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st{font-style:normal;font-size:.72rem;font-weight:600;line-height:1.3;color:var(--ink-soft)}
+.st::before{content:"";display:inline-block;width:.5rem;height:.5rem;border-radius:50%;margin-right:.25rem;vertical-align:-.02rem;background:currentColor}
+.st-try{color:#0b7a59}.st-demo{color:#1d4fb8}.st-show{color:#a05a00}.st-soon{color:#545a66}
+.s-soon{cursor:default}
+.s-soon .tag{background:#e9eaee}
+.s-soon .tname{color:var(--ink-soft)}
+.s-soon .tag b{color:var(--body-deep)}
+@media (hover:hover){
+  .slot:not(.s-soon):hover .pkg{transform:translateY(-4px) scale(1.04);filter:drop-shadow(0 16px 12px rgba(0,0,0,.5))}
+}
+.slot.is-picked .tag{box-shadow:0 0 0 3px var(--sun),0 2px 0 rgba(0,0,0,.35)}
+.slot.is-vending .pkg{visibility:hidden}
+
+/* panel */
+.panel{display:flex;flex-direction:column;gap:.9rem;background:var(--body-deep);border-radius:12px;padding:1rem;box-shadow:inset 0 2px 6px rgba(0,0,0,.3),0 1px 0 rgba(255,255,255,.2)}
+.led{background:#120c05;border-radius:6px;padding:.75rem .7rem .6rem;box-shadow:inset 0 2px 8px #000,0 1px 0 rgba(255,255,255,.18)}
+.led-screen{position:relative;font-family:"Vend LED",monospace;font-size:clamp(1rem,2.1vw,1.35rem);letter-spacing:.06em;color:var(--led);text-shadow:0 0 8px rgba(255,170,30,.6);text-align:right;white-space:nowrap;overflow:hidden}
+.led-screen::before{content:"~~~~~~~~";position:absolute;right:0;color:rgba(255,178,30,.09);text-shadow:none}
+.led-cap{display:block;margin-top:.35rem;font-size:.72rem;color:#d9a35b;text-align:right}
+.keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+.key{appearance:none;border:0;font-family:var(--disp);font-weight:900;font-size:1.35rem;line-height:1;color:var(--ink);background:linear-gradient(#fbfbfc,#d7dbe1);border-radius:8px;padding:.7rem 0 .6rem;cursor:pointer;
+  box-shadow:0 3px 0 #7f8794,0 5px 8px -2px rgba(0,0,0,.5);transition:transform .08s,box-shadow .08s}
+.key:active,.key.is-down{transform:translateY(3px);box-shadow:0 0 0 #7f8794,0 2px 4px -2px rgba(0,0,0,.5)}
+.key.letter{color:var(--body-deep)}
+.coin{display:flex;align-items:center;gap:.75rem;padding:.65rem .7rem;border-radius:8px;background:linear-gradient(#b9c0c9,#8e97a3);color:#1f2430;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 2px 4px rgba(0,0,0,.35)}
+.slit{flex:none;width:.5rem;height:2.4rem;border-radius:4px;background:#11151c;box-shadow:inset 0 2px 3px #000,0 1px 0 rgba(255,255,255,.5)}
+.coin p{font-size:.85rem;line-height:1.35;font-weight:600}.coin p span{display:block;font-family:var(--cn);font-weight:400;font-size:1.05rem}
+.about{margin-top:auto;font-size:.86rem;line-height:1.6;color:#ffe9e5}
+.about b{font-family:var(--cn);font-weight:400;font-size:1.05rem;color:#fff;display:block}
+
+/* tray */
+.tray{position:relative;margin-top:clamp(.75rem,2vw,1.1rem);background:#0d131d;border-radius:12px;padding:8px;box-shadow:inset 0 0 0 2px var(--body-deep)}
+.mouth{position:relative;display:flex;align-items:center;justify-content:center;gap:.6rem;min-height:4.4rem;border-radius:8px;overflow:hidden;
+  background:linear-gradient(#060a10,#1b2433);color:#8b95a6;font-family:var(--cn);font-size:1.1rem;letter-spacing:.3em}
+.mouth[hidden]{display:none}
+.mouth small{font-family:var(--disp);font-weight:800;letter-spacing:.2em;font-size:.8rem;color:#8b97ab}
+.mouth.thunk{animation:thunk .38s var(--ease-out)}
+@keyframes thunk{0%{transform:translateY(0)}30%{transform:translateY(4px)}100%{transform:translateY(0)}}
+.ticket{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:clamp(.75rem,2.4vw,1.5rem);background:var(--paper);border-radius:8px;padding:clamp(.8rem,2vw,1.1rem) clamp(.9rem,2.4vw,1.4rem);
+  box-shadow:0 10px 18px -8px rgba(0,0,0,.6)}
+.ticket[hidden]{display:none}
+.ticket.pop{animation:pop .5s var(--ease-out)}
+@keyframes pop{from{transform:translateY(18px);opacity:0}to{transform:none;opacity:1}}
+.t-pkg{width:clamp(3.2rem,8vw,4.6rem);aspect-ratio:100/130}
+.t-pkg svg{width:100%;height:100%;overflow:visible}
+.t-pkg img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:8px;box-shadow:0 6px 12px -6px rgba(0,0,0,.5)}
+.t-pkg.wide{width:clamp(5.5rem,14vw,8.5rem);aspect-ratio:auto}
+.t-body{min-width:0}
+.t-code{font-family:var(--disp);font-weight:900;font-size:.95rem;letter-spacing:.08em;color:var(--body)}
+.t-name{font-family:var(--cn);font-weight:400;font-size:clamp(1.3rem,3.2vw,1.8rem);line-height:1.15;margin:.1rem 0 .3rem;text-wrap:balance}
+.t-desc{font-size:.95rem;line-height:1.6;color:var(--ink-soft);max-width:44ch}
+.t-act{display:flex;flex-direction:column;align-items:stretch;gap:.5rem}
+.go{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:3rem;padding:0 1.4rem;border-radius:999px;border:0;background:var(--body);color:#fff;text-decoration:none;
+  font-family:var(--cn);font-size:1.15rem;white-space:nowrap;box-shadow:0 4px 0 var(--body-deep),0 8px 14px -6px rgba(120,20,10,.6);cursor:pointer;transition:transform .12s,box-shadow .12s}
+.go:hover{background:var(--body-lit)}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 var(--body-deep)}
+.go svg{width:1.1em;height:1.1em}
+.go[aria-disabled="true"]{background:#9aa1ad;box-shadow:0 4px 0 #6b7280;cursor:not-allowed}
+.back{border:0;background:none;font:inherit;font-size:.85rem;color:var(--ink-soft);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:.25rem}
+
+.faller{position:absolute;z-index:20;pointer-events:none;will-change:transform}
+.faller svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 10px 8px rgba(0,0,0,.45))}
+
+/* ---------- menu placard ---------- */
+.lower{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(1rem,3vw,2rem);margin-top:clamp(2.5rem,6vw,4rem);align-items:start}
+.menu{background:var(--paper);border-radius:6px;padding:clamp(1.1rem,3vw,1.8rem);box-shadow:0 14px 28px -14px rgba(30,30,30,.4),0 2px 4px rgba(30,30,30,.12);transform:rotate(-.6deg)}
+.menu h2,.note h2{font-family:var(--cn);font-weight:400;font-size:clamp(1.5rem,3.4vw,2rem);line-height:1.1;margin-bottom:.9rem}
+.menu ol{list-style:none}
+.menu li{display:grid;grid-template-columns:2.6rem 1fr auto;gap:.2rem .8rem;align-items:baseline;padding:.75rem 0;border-top:1px dashed #cfcab9}
+.menu li:last-child{border-bottom:1px dashed #cfcab9}
+.m-code{font-family:var(--disp);font-weight:900;font-size:1.3rem;color:var(--body);font-variant-numeric:tabular-nums}
+.m-name{font-weight:700;font-size:1rem}
+.m-name a{text-decoration-thickness:2px;text-underline-offset:4px;text-decoration-color:var(--body)}
+.m-name a:hover{color:var(--body)}
+.m-desc{grid-column:2/4;font-size:.9rem;line-height:1.55;color:var(--ink-soft)}
+.m-price{font-family:var(--disp);font-weight:800;font-size:.95rem;letter-spacing:.06em;color:var(--mint)}
+.m-price.off{color:#6b7280}.m-price.demo{color:#1d4fb8}
+.menu > ol > .m-group{display:block;padding:0;border:0}
+.m-group + .m-group{margin-top:1.4rem}
+.m-group h3{display:flex;align-items:baseline;gap:.5rem;font-family:var(--cn);font-weight:400;font-size:1.25rem}
+.m-group h3 span{font-family:var(--disp);font-weight:900;color:var(--body);font-size:1.1rem}
+.m-group > p{font-size:.85rem;color:var(--ink-soft);margin:.15rem 0 .4rem}
+.m-group ol{list-style:none}
+.note{padding-top:.4rem}
+.note p{font-size:.98rem;line-height:1.75;color:var(--ink-soft);max-width:34ch}
+.note p+p{margin-top:.8rem}
+.note a{color:var(--ink);text-decoration-color:var(--body);text-decoration-thickness:2px;text-underline-offset:4px}
+footer{margin-top:clamp(3rem,8vw,5rem);padding-top:1rem;border-top:1px solid #a9ada6;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;font-size:.82rem;color:#3f444c}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- small screens ---------- */
+@media (max-width:760px){
+  body{background:repeating-linear-gradient(to bottom,transparent 0 63px,var(--wall-seam) 63px 64px),repeating-linear-gradient(to right,transparent 0 127px,var(--wall-seam) 127px 128px),var(--wall)}
+  .front{grid-template-columns:1fr}
+  .panel{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"led keys" "about keys";gap:.7rem;padding:.75rem}
+  .led{grid-area:led;align-self:start}
+  .keypad{grid-area:keys;align-self:start;grid-template-columns:repeat(3,2.7rem);gap:.4rem}
+  .key{font-size:1.15rem;padding:.6rem 0 .5rem}
+  .coin{display:none}
+  .about{grid-area:about;margin:0;font-size:.8rem;line-height:1.5}
+  .about b{font-size:.95rem}
+  .ticket{grid-template-columns:auto 1fr;grid-template-areas:"pkg body" "act act"}
+  .t-pkg{grid-area:pkg}.t-body{grid-area:body}.t-act{grid-area:act;flex-direction:row;align-items:center;justify-content:space-between}
+  .go{flex:1}
+  .lower{grid-template-columns:1fr}
+  .menu{transform:none}
+}
+@media (max-width:420px){
+  .tag{grid-template-columns:1fr;row-gap:.1rem;padding:.3rem .35rem}
+  .tag b{grid-row:auto;font-size:1rem}
+  .tname{font-size:.74rem}
+  .st{font-size:.69rem}
+  .row::after{bottom:3.05rem}
+  .badge{display:none}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="scene">
+  <div class="machine" id="machine">
+    <header class="crown">
+      <div class="brand">
+        <h1><b>Steven</b>的 AI 小卖部</h1>
+        <p>Handmade with AI · Free vend</p>
+      </div>
+      <div class="badge" aria-hidden="true"><span>全部<br>免费<small>FREE</small></span></div>
+    </header>
+
+    <div class="front">
+      <section class="window" aria-labelledby="shelf-h">
+        <h2 id="shelf-h" class="sr">货架：点任意一格出货</h2>
+        <div class="glass" id="glass">{{ROWS}}</div>
+      </section>
+
+      <aside class="panel" aria-label="操作面板">
+        <div class="led"><div class="led-screen" id="led" aria-hidden="true">SELECT</div><span class="led-cap" id="ledcap">点货品，或按号码</span></div>
+        <div class="keypad" role="group" aria-label="选货键盘">
+          <button class="key letter" type="button" data-k="A">A</button><button class="key letter" type="button" data-k="B">B</button><button class="key letter" type="button" data-k="C">C</button>
+          <button class="key" type="button" data-k="1">1</button><button class="key" type="button" data-k="2">2</button><button class="key" type="button" data-k="3">3</button>
+        </div>
+        <div class="coin"><span class="slit" aria-hidden="true"></span><p><span>投币口</span>不用投，直接按</p></div>
+        <p class="about"><b>你好，我是 Steven。</b>白天上班，晚上和 AI 一起做小东西。柜子里每一格都能真的打开。</p>
+      </aside>
+    </div>
+
+    <div class="tray" aria-live="polite">
+      <div class="mouth" id="mouth">取货口<small>PUSH</small></div>
+      <div class="ticket" id="ticket" hidden></div>
+    </div>
+  </div>
+
+  <div class="lower">
+    <section class="menu" aria-labelledby="menu-h">
+      <h2 id="menu-h">货品清单</h2>
+      <ol id="menulist"></ol>
+    </section>
+    <section class="note" aria-labelledby="note-h">
+      <h2 id="note-h">这台柜子</h2>
+      <p>这里摆的是我和 AI 一起做出来的东西：给孩子的小游戏、给自己的小工具、做到一半的实验。</p>
+      <p>每一格都是独立的小网站，不用登录，也不收集数据。东西做好了就上架，做不好的就一直写着「补货中」。</p>
+      <p>有想法或者发现坏了，可以去 <a href="https://github.com/stevensms">GitHub</a> 找我。</p>
+    </section>
+  </div>
+
+  <footer><span>© 2026 Steven · 和 AI 一起做</span><span>纯静态，托管在 GitHub Pages</span></footer>
+</main>
+
+<script>
+const DATA = {{DATA}};
+const CATS = {{CATS}};
+const STATUS = {try:"可试用",demo:"演示版",show:"仅展示",soon:"补货中"};
+const OPENABLE = s => s === "try" || s === "demo";
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = s => document.querySelector(s);
+const led = $("#led"), ledcap = $("#ledcap"), ticket = $("#ticket"), mouth = $("#mouth"), machine = $("#machine");
+const ARROW = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+// live day count on the B1 can
+const START = new Date("2023-09-21T11:00:00+08:00");
+function freeDays(){ return Math.floor((Date.now() - START) / 864e5); }
+function paintDays(root=document){ root.querySelectorAll(".free-days").forEach(t => t.textContent = freeDays().toLocaleString("en-US")); }
+paintDays();
+
+// printed menu
+const ml = $("#menulist");
+CATS.forEach(c => {
+  const items = Object.entries(DATA).filter(([code, it]) => code[0] === c.code && it.status !== "soon");
+  if (!items.length) return;
+  const g = document.createElement("li");
+  g.className = "m-group";
+  g.innerHTML = `<h3><span>${c.code}</span>${c.name}</h3><p>${c.note}</p><ol></ol>`;
+  const ol = g.querySelector("ol");
+  items.forEach(([code, it]) => {
+    const li = document.createElement("li");
+    const name = it.href ? `<a href="${it.href}">${it.name}</a>` : it.name;
+    const price = it.status === "try" ? "免费" : it.status === "demo" ? "演示版" : "样品";
+    li.innerHTML = `<span class="m-code">${code}</span><span class="m-name">${name}</span><span class="m-price${it.status === "try" ? "" : " demo"}">${price}</span><span class="m-desc">${it.desc}</span>`;
+    ol.appendChild(li);
+  });
+  ml.appendChild(g);
+});
+
+let busy = false, buf = "";
+function setLed(txt, cap){ led.textContent = txt; if (cap !== undefined) ledcap.textContent = cap; }
+
+function showTicket(code){
+  const it = DATA[code], slot = document.querySelector(`.slot[data-code="${code}"]`);
+  const pkg = slot.querySelector(".pkg svg");
+  let art = pkg ? pkg.outerHTML : "";
+  let wide = "";
+  if (it.status === "show"){ art = '<img src="img/imagestudio.webp" alt="图片工作室生成的样图：一瓶金色精华液" width="320" height="320">'; wide = " wide"; }
+  const act = OPENABLE(it.status)
+    ? `<a class="go" href="${it.href}">打开${ARROW}</a>`
+    : `<span class="go" aria-disabled="true">${it.status === "show" ? "正在搬家" : "补货中"}</span>`;
+  ticket.innerHTML = `<div class="t-pkg${wide}">${art}</div>
+    <div class="t-body"><div class="t-code">${code} · ${STATUS[it.status]}</div><h3 class="t-name">${it.name}</h3><p class="t-desc">${it.desc}</p></div>
+    <div class="t-act">${act}<button class="back" type="button">放回去，再挑一个</button></div>`;
+  paintDays(ticket);
+  mouth.hidden = true; ticket.hidden = false;
+  ticket.classList.remove("pop"); void ticket.offsetWidth; ticket.classList.add("pop");
+  ticket.querySelector(".back").addEventListener("click", reset);
+  const r = ticket.getBoundingClientRect();
+  if (r.bottom > innerHeight || r.top < 0) ticket.scrollIntoView({behavior: reduce ? "auto" : "smooth", block: "center"});
+  const go = ticket.querySelector("a.go"); if (go) go.focus({preventScroll:true});
+}
+
+function reset(){
+  ticket.hidden = true; mouth.hidden = false; buf = "";
+  document.querySelectorAll(".slot.is-picked,.slot.is-vending").forEach(s => s.classList.remove("is-picked","is-vending"));
+  setLed("SELECT", "点货品，或按号码");
+}
+
+async function vend(code){
+  const it = DATA[code]; if (!it || busy) return;
+  busy = true; reset(); buf = "";
+  const slot = document.querySelector(`.slot[data-code="${code}"]`);
+  slot.classList.add("is-picked");
+  if (it.status === "soon"){ setLed(code + " SOLD", "这一格还在补货"); showTicket(code); busy = false; return; }
+  setLed(code + " VEND", "出货中…");
+  if (!reduce){
+    const coil = slot.querySelector(".coil g");
+    coil.style.transform = "translateX(10px)";
+    await wait(380);
+    const src = slot.querySelector(".pkg"), mb = machine.getBoundingClientRect(), sb = src.getBoundingClientRect(), tb = mouth.getBoundingClientRect();
+    const f = document.createElement("div");
+    f.className = "faller"; f.innerHTML = src.innerHTML;
+    Object.assign(f.style, {left:(sb.left-mb.left)+"px", top:(sb.top-mb.top)+"px", width:sb.width+"px", height:sb.height+"px"});
+    machine.appendChild(f); slot.classList.add("is-vending");
+    const dy = tb.top + tb.height*0.15 - sb.top - sb.height*0.55, dx = tb.left + tb.width/2 - (sb.left + sb.width/2);
+    const anim = f.animate([
+      {transform:"translate(0,0) rotate(0)"},
+      {transform:"translate(0,6px) rotate(-6deg) scale(1.03)", offset:.18},
+      {transform:`translate(${dx*0.5}px,${dy*0.55}px) rotate(70deg) scale(.9)`, offset:.62},
+      {transform:`translate(${dx}px,${dy}px) rotate(98deg) scale(.6)`}
+    ], {duration: 820, easing:"cubic-bezier(.45,0,.9,.6)", fill:"forwards"});
+    await anim.finished;
+    f.remove(); coil.style.transform = "";
+    mouth.classList.remove("thunk"); void mouth.offsetWidth; mouth.classList.add("thunk");
+    await wait(260);
+  }
+  setLed(code + " TAKE", "取货口里拿");
+  showTicket(code);
+  slot.classList.remove("is-vending");
+  busy = false;
+}
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+document.querySelectorAll(".slot").forEach(s => s.addEventListener("click", e => {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
+  e.preventDefault(); vend(s.dataset.code);
+}));
+
+function press(k){
+  const btn = document.querySelector(`.key[data-k="${k}"]`);
+  if (btn){ btn.classList.add("is-down"); setTimeout(() => btn.classList.remove("is-down"), 120); }
+  if (/[ABC]/.test(k)){ buf = k; setLed(k + "_", "再按一个数字"); }
+  else if (/[123]/.test(k)){
+    if (!buf){ setLed("ERR", "先按字母 A、B 或 C"); return; }
+    vend(buf + k); buf = "";
+  }
+}
+document.querySelectorAll(".key").forEach(b => b.addEventListener("click", () => press(b.dataset.k)));
+addEventListener("keydown", e => {
+  if (e.metaKey || e.ctrlKey || e.altKey || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+  const k = e.key.toUpperCase();
+  if (/^[ABC123]$/.test(k)) press(k);
+  if (k === "ESCAPE") reset();
+});
+</script>
+</body>
+</html>
