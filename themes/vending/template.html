@@ -4,14 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Steven 的 AI 小卖部</title>
+<link rel="canonical" href="https://stevensms.github.io/">
 <meta name="description" content="Steven 和 AI 一起做的小游戏、小工具。每一格都能直接打开试用，全部免费。">
 <meta name="theme-color" content="#d4231b">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23d4231b'/%3E%3Crect x='6' y='6' width='14' height='20' rx='2' fill='%2316202e'/%3E%3Crect x='22' y='9' width='4' height='3' fill='%23ffd23f'/%3E%3Crect x='22' y='15' width='4' height='2' fill='%23fff'/%3E%3C/svg%3E">
-<link rel="preload" href="fonts/zcool.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../fonts/zcool.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face{font-family:"Vend CN";src:url(fonts/zcool.woff2) format("woff2");font-display:swap}
-@font-face{font-family:"Vend Display";src:url(fonts/bigshoulders.woff2) format("woff2");font-weight:100 900;font-display:swap}
-@font-face{font-family:"Vend LED";src:url(fonts/dseg14.woff2) format("woff2");font-display:block}
+@font-face{font-family:"Vend CN";src:url(../fonts/zcool.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Vend Display";src:url(../fonts/bigshoulders.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Vend LED";src:url(../fonts/dseg14.woff2) format("woff2");font-display:block}
 
 :root{
   --wall:#e2e4e0; --wall-seam:#d3d6d1; --floor:#b9bdb6;
@@ -171,6 +172,10 @@ a{color:inherit}
 .note p+p{margin-top:.8rem}
 .note a{color:var(--ink);text-decoration-color:var(--body);text-decoration-thickness:2px;text-underline-offset:4px}
 footer{margin-top:clamp(3rem,8vw,5rem);padding-top:1rem;border-top:1px solid #a9ada6;display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;font-size:.82rem;color:#3f444c}
+.top-switch{position:fixed;top:.75rem;right:.75rem;z-index:30}
+.back-portal{display:inline-flex;align-items:center;gap:.4rem;min-height:2.4rem;padding:0 1rem;border-radius:999px;border:1px solid #9a9f98;background:var(--paper);color:var(--ink);font:inherit;font-size:.88rem;font-weight:600;cursor:pointer;box-shadow:0 4px 10px -4px rgba(0,0,0,.25)}
+.back-portal:hover{border-color:var(--ink)}
+.back-portal svg{width:1rem;height:1rem}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* ---------- small screens ---------- */
@@ -202,6 +207,7 @@ footer{margin-top:clamp(3rem,8vw,5rem);padding-top:1rem;border-top:1px solid #a9
 </style>
 </head>
 <body>
+<div class="top-switch"><button class="back-portal" type="button" data-theme-to="portal"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3.5" width="6" height="6" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="11.5" y="3.5" width="6" height="6" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="2.5" y="11.5" width="6" height="6" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="11.5" y="11.5" width="6" height="6" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>换回普通版</button></div>
 <main class="scene">
   <div class="machine" id="machine">
     <header class="crown">
@@ -248,11 +254,12 @@ footer{margin-top:clamp(3rem,8vw,5rem);padding-top:1rem;border-top:1px solid #a9
     </section>
   </div>
 
-  <footer><span>© 2026 Steven · 和 AI 一起做</span><span>纯静态，托管在 GitHub Pages</span></footer>
+  <footer><span>© 2026 Steven · 和 AI 一起做</span><button class="back-portal" type="button" data-theme-to="portal">换回普通版</button></footer>
 </main>
 
 <script>
 const DATA = {{DATA}};
+Object.values(DATA).forEach(it => { if (it.href) it.href = "../" + it.href; });
 const CATS = {{CATS}};
 const STATUS = {try:"可试用",demo:"演示版",show:"仅展示",soon:"补货中"};
 const OPENABLE = s => s === "try" || s === "demo";
@@ -294,7 +301,7 @@ function showTicket(code){
   const pkg = slot.querySelector(".pkg svg");
   let art = pkg ? pkg.outerHTML : "";
   let wide = "";
-  if (it.status === "show"){ art = '<img src="img/imagestudio.webp" alt="图片工作室生成的样图：一瓶金色精华液" width="320" height="320">'; wide = " wide"; }
+  if (it.status === "show"){ art = '<img src="../img/imagestudio.webp" alt="图片工作室生成的样图：一瓶金色精华液" width="320" height="320">'; wide = " wide"; }
   const act = OPENABLE(it.status)
     ? `<a class="go" href="${it.href}">打开${ARROW}</a>`
     : `<span class="go" aria-disabled="true">${it.status === "show" ? "正在搬家" : "补货中"}</span>`;
@@ -350,6 +357,10 @@ async function vend(code){
   busy = false;
 }
 const wait = ms => new Promise(r => setTimeout(r, ms));
+document.querySelectorAll("[data-theme-to]").forEach(b => b.addEventListener("click", () => {
+  try { localStorage.setItem("steven-theme", "portal"); } catch (e) {}
+  location.href = "../";
+}));
 
 document.querySelectorAll(".slot").forEach(s => s.addEventListener("click", e => {
   if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
