@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Build Steven's homepage. Shared content (CATS/ITEMS) lives here; each look is a theme under themes/.
+"""Build the alternate vending-machine homepage at /vending/ (static file, Jekyll copies it as-is).
 
-  /          -> themes/portal  (default)
-  /vending/  -> themes/vending (saved vending-machine look)
-The switch button in each theme remembers the choice in localStorage (key: steven-theme).
+The main site (/, /writing/, /works/, /about/) is Jekyll: see _config.yml, _layouts/, _data/works.json.
+The old card-grid portal is archived under themes/portal (git tag theme-portal-v1).
+Switch buttons remember the choice in localStorage (key: steven-theme).
 """
 import json, html, pathlib, sys
 
@@ -69,9 +69,3 @@ out = tpl.replace("{{ROWS}}", rows).replace("{{DATA}}", json.dumps(data, ensure_
 (ROOT / "vending").mkdir(exist_ok=True)
 (ROOT / "vending/index.html").write_text(out)
 print("vending/index.html", len(out))
-
-# ---------- theme: portal (default, served at /) ----------
-import themes.portal.render as portal
-out = portal.render(ROOT, CATS, ITEMS, STATUS)
-(ROOT / "index.html").write_text(out)
-print("index.html", len(out))

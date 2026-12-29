@@ -1,0 +1,30 @@
+title: Steven
+description: Steven 的个人网站：每天的写作、和 AI 一起做的小东西、最近在读的书。
+url: https://stevensms.github.io
+baseurl: ""
+lang: zh_CN
+timezone: Asia/Shanghai
+author: Steven
+permalink: /writing/:year/:month/:title/
+markdown: kramdown
+kramdown:
+  input: GFM
+  hard_wrap: true
+  auto_ids: false
+plugins:
+  - jekyll-feed
+  - jekyll-seo-tag
+  - jekyll-sitemap
+feed:
+  path: feed.xml
+defaults:
+  - scope: { path: "", type: posts }
+    values: { layout: post }
+exclude:
+  - tools
+  - build.py
+  - themes
+  - PRODUCT.md
+  - README.md
+  - WRITING.md
+  - .impeccable

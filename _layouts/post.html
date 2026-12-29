@@ -1,0 +1,19 @@
+---
+layout: default
+section: writing
+body_class: page-post
+---
+<article class="wrap post">
+  <header class="post-head">
+    <a class="crumb" href="/writing/">写作</a>
+    <h1>{{ page.title }}</h1>
+    <p class="post-meta"><time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%Y 年 %-m 月 %-d 日" }}</time>{% if page.wechat %}<span aria-hidden="true">·</span><a href="{{ page.wechat }}">公众号原文{% include icon.html name="out" %}</a>{% endif %}</p>
+  </header>
+  <div class="prose">
+{{ content }}
+  </div>
+  <nav class="post-nav" aria-label="上一篇和下一篇">
+    {%- if page.previous %}<a class="prev" href="{{ page.previous.url }}"><small>上一篇</small><span>{{ page.previous.title }}</span></a>{% else %}<span></span>{% endif %}
+    {%- if page.next %}<a class="next" href="{{ page.next.url }}"><small>下一篇</small><span>{{ page.next.title }}</span></a>{% endif %}
+  </nav>
+</article>

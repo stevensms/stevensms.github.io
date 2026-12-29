@@ -1,0 +1,10 @@
+{%- assign w = include.w -%}
+<li class="work{% if include.size %} work--{{ include.size }}{% endif %}">
+  <a class="work-link" href="/{{ w.href }}">
+    <span class="work-icon">{% include icon.html name=w.icon %}</span>
+    <span class="work-text">
+      <span class="work-name">{{ w.name }}{% if w.status == "demo" %}<span class="tag">演示版</span>{% endif %}</span>
+      <span class="work-desc">{% if w.desc_html %}{{ w.desc_html }}{% else %}{{ w.desc }}{% endif %}</span>
+    </span>
+  </a>
+</li>

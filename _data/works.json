@@ -1,0 +1,163 @@
+{
+ "groups": [
+  {
+   "key": "A",
+   "id": "games",
+   "name": "游戏",
+   "note": "给孩子做的小游戏"
+  },
+  {
+   "key": "B",
+   "id": "tools",
+   "name": "工具",
+   "note": "自己天天在用的小工具"
+  },
+  {
+   "key": "C",
+   "id": "ai",
+   "name": "AI 实验",
+   "note": "AI 驱动的产品，放的是演示版"
+  }
+ ],
+ "status": {
+  "try": "可试用",
+  "demo": "演示版",
+  "show": "仅展示",
+  "soon": "补货中"
+ },
+ "items": [
+  {
+   "code": "A1",
+   "short": "动物岛",
+   "name": "动物岛小侦探",
+   "pkg": "carton",
+   "href": "games/animal-island/",
+   "status": "try",
+   "desc": "20 关四种玩法：恐龙接桥、鱼群规律、小鸟住窝、松鼠分松果。",
+   "icon": "game",
+   "group": "A"
+  },
+  {
+   "code": "A2",
+   "short": "大鱼吃小鱼",
+   "name": "大鱼吃小鱼",
+   "pkg": "fishcan",
+   "href": "games/fish-game/",
+   "status": "try",
+   "desc": "小朋友设计的游戏。和印鱼伙伴找小鱼、躲大鱼，挑战吃满 110 条。",
+   "icon": "game",
+   "group": "A"
+  },
+  {
+   "code": "A3",
+   "short": "绿甲龙",
+   "name": "绿甲龙群龙大战",
+   "pkg": "dinobag",
+   "href": "games/jurassic-ankylosaurus/",
+   "status": "try",
+   "desc": "吃蕨草和黄金果，躲进草丛，用尾锤反击。四档难度。",
+   "icon": "game",
+   "group": "A"
+  },
+  {
+   "code": "B1",
+   "short": "自由计时",
+   "name": "自由计时器",
+   "pkg": "freecan",
+   "href": "smoke/",
+   "status": "try",
+   "desc": "从 2023 年 9 月 21 日起，一秒一秒往上数。罐子上就是今天的天数。",
+   "icon": "hourglass",
+   "desc_html": "从 2023 年 9 月 21 日起，一秒一秒往上数。今天是第 <span class=\"free-days\">1,194</span> 天。",
+   "group": "B"
+  },
+  {
+   "code": "B2",
+   "short": "AI 工具导航",
+   "name": "AI 工具导航",
+   "pkg": "toolbox",
+   "href": "growth/",
+   "status": "try",
+   "desc": "做出海网站时常用的 AI 与建站工具，一页看完。",
+   "icon": "compass",
+   "group": "B"
+  },
+  {
+   "code": "B3",
+   "short": "排班时钟",
+   "name": "排班时钟 ShiftClock",
+   "pkg": "clockbox",
+   "href": "shift/",
+   "status": "demo",
+   "desc": "24 小时圆形排班图，一眼看出现在谁在班。原本是 Chrome 插件，这里用示例数据。",
+   "icon": "clock",
+   "group": "B"
+  },
+  {
+   "code": "C1",
+   "short": "图片工作室",
+   "name": "图片工作室 Image Studio",
+   "pkg": "blister",
+   "href": "imagestudio/",
+   "status": "demo",
+   "desc": "一句话生成一幅画。演示版不会真的生成，会从样品图里挑一张给你。",
+   "icon": "image",
+   "group": "C"
+  },
+  {
+   "code": "C2",
+   "short": "GoldenHeat",
+   "name": "GoldenHeat 投资温度计",
+   "pkg": "thermo",
+   "href": "heat/",
+   "status": "demo",
+   "desc": "月线趋势、美林时钟、估值百分位放在一个面板。演示版是某一天的数据快照，不构成投资建议。",
+   "icon": "thermo",
+   "group": "C"
+  }
+ ],
+ "featured": [
+  {
+   "name": "图片工作室 Image Studio",
+   "icon": "image",
+   "href": "imagestudio/",
+   "status": "demo",
+   "desc": "一句话生成一幅画。"
+  },
+  {
+   "name": "GoldenHeat 投资温度计",
+   "icon": "thermo",
+   "href": "heat/",
+   "status": "demo",
+   "desc": "市场温度、美林时钟和估值放在一个面板。"
+  },
+  {
+   "name": "排班时钟 ShiftClock",
+   "icon": "clock",
+   "href": "shift/",
+   "status": "demo",
+   "desc": "24 小时圆形排班图。"
+  },
+  {
+   "name": "AI 工具导航",
+   "icon": "compass",
+   "href": "growth/",
+   "status": "try",
+   "desc": "做出海网站常用的 AI 与建站工具。"
+  },
+  {
+   "name": "自由计时器",
+   "icon": "hourglass",
+   "href": "smoke/",
+   "status": "try",
+   "desc": "从 2023-09-21 起一秒一秒往上数。"
+  },
+  {
+   "name": "儿童小游戏 ×3",
+   "icon": "game",
+   "href": "games/",
+   "status": "try",
+   "desc": "动物岛小侦探、大鱼吃小鱼、绿甲龙，给小朋友做的。"
+  }
+ ]
+}

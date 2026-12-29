@@ -1,0 +1,42 @@
+{
+ "updated": "2026-12-29",
+ "year": 2026,
+ "read": "24本",
+ "finished": "2本",
+ "days": "67天",
+ "hours": 42,
+ "current": [
+  {
+   "title": "1号位思维",
+   "author": "刘向东  王得铭",
+   "cover": "/assets/reading/3300198028.jpg",
+   "link": "https://weread.qq.com/book-detail?type=1&v=7ba32010813abb3dag018356",
+   "finished": false,
+   "last_read": "2026-11-08"
+  },
+  {
+   "title": "萤窗小语",
+   "author": "[美]刘墉",
+   "cover": "/assets/reading/3300041796.jpg",
+   "link": "https://weread.qq.com/book-detail?type=1&v=42f32610813ab76d3g0165b4",
+   "finished": false,
+   "last_read": "2026-10-12"
+  },
+  {
+   "title": "说话的魅力",
+   "author": "[美]刘墉",
+   "cover": "/assets/reading/3300018077.jpg",
+   "link": "https://weread.qq.com/book-detail?type=1&v=01532e00813ab6d8fg017225",
+   "finished": false,
+   "last_read": "2026-10-11"
+  },
+  {
+   "title": "我不是教你诈",
+   "author": "[美]刘墉",
+   "cover": "/assets/reading/3300018079.jpg",
+   "link": "https://weread.qq.com/book-detail?type=1&v=14232ed0813ab6d8fg019a70",
+   "finished": false,
+   "last_read": "2026-10-09"
+  }
+ ]
+}

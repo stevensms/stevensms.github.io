@@ -1,0 +1,21 @@
+---
+layout: default
+title: 作品
+section: works
+body_class: page-list
+---
+<div class="wrap">
+  <header class="page-head">
+    <h1>作品</h1>
+    <p>都是和 AI 一起写的，能直接打开用。标「演示版」的原本需要后端，这里放的是不连后端的样子。</p>
+  </header>
+  {%- for g in site.data.works.groups %}
+  {%- assign list = site.data.works.items | where: "group", g.key %}
+  <section class="group" id="{{ g.id }}" aria-labelledby="g-{{ g.id }}">
+    <div class="group-head"><h2 id="g-{{ g.id }}">{{ g.name }}</h2><p>{{ g.note }}</p></div>
+    <ul class="works works--full">
+      {%- for w in list %}{% if w.status != "soon" %}{% include work-row.html w=w size="full" %}{% endif %}{% endfor %}
+    </ul>
+  </section>
+  {%- endfor %}
+</div>
