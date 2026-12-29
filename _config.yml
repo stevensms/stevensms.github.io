@@ -20,7 +20,7 @@ feed:
 defaults:
   - scope: { path: "" }
     values:
-      image: /img/seaside-share.jpg
+      image: /img/share.png
   - scope: { path: "", type: posts }
     values:
       layout: post
