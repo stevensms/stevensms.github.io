@@ -1,24 +1,56 @@
 ---
 layout: default
 title: 写作
+description: Steven 的文章归档，记录用 AI 做东西的过程、阅读笔记和生活观察。
 section: writing
 body_class: page-list
 ---
 <div class="wrap narrow">
   <header class="page-head">
     <h1>写作</h1>
-    <p>几乎每天一篇，同步发在公众号「一米余光」。<a href="/feed.xml">RSS 订阅</a></p>
+    <p>记录和 AI 一起做东西的过程，也写在读的书和生活里的小事。你也可以在公众号「一米余光」读到我的文章，或用 <a href="/feed.xml">RSS 订阅</a>。</p>
   </header>
-  {%- if site.posts.size == 0 %}<p class="empty">第一篇正在路上。</p>{% endif %}
-  {%- assign years = site.posts | group_by_exp: "p", "p.date | date: '%Y'" %}
-  {%- for y in years %}
+  {% if site.posts.size == 0 %}<p class="empty">第一篇正在路上。</p>{% else %}
+  <div class="search" hidden>
+    <label>{% include icon.html name="search" %}<input type="search" aria-label="搜索标题、摘要或标签" placeholder="搜索标题、摘要或标签" autocomplete="off"></label>
+    <p role="status"></p>
+  </div>
+  {% assign years = site.posts | group_by_exp: 'p', "p.date | date: '%Y'" %}
+  {% for y in years %}
   <section class="year" aria-labelledby="y{{ y.name }}">
     <h2 id="y{{ y.name }}">{{ y.name }}<small>{{ y.items.size }} 篇</small></h2>
     <ol class="archive">
-      {%- for post in y.items %}
-      <li><a href="{{ post.url }}"><time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%m.%d" }}</time><span>{{ post.title }}</span></a></li>
-      {%- endfor %}
+      {% for post in y.items %}
+      <li data-summary="{{ post.summary | default: post.excerpt | strip_html | normalize_whitespace | truncate: 150 | escape }}">
+        <a href="{{ post.url }}"><time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%m.%d' }}</time><span>{{ post.title | escape }}{% if post.tags.size > 0 %}<small>{% for tag in post.tags %} #{{ tag | escape }}{% endfor %}</small>{% endif %}</span></a>
+      </li>
+      {% endfor %}
     </ol>
   </section>
-  {%- endfor %}
+  {% endfor %}
+  <script>
+  const search = document.querySelector('.search');
+  const input = search.querySelector('input');
+  const params = new URLSearchParams(location.search);
+  function filterPosts() {
+    const q = input.value.trim().toLowerCase();
+    let total = 0;
+    document.querySelectorAll('.year').forEach(function (year) {
+      let count = 0;
+      year.querySelectorAll('li').forEach(function (post) {
+        post.hidden = !(post.textContent + ' ' + post.dataset.summary).toLowerCase().includes(q);
+        if (!post.hidden) count++;
+      });
+      year.hidden = count === 0;
+      year.querySelector('h2 small').textContent = count + ' 篇';
+      total += count;
+    });
+    search.querySelector('p').textContent = !total ? '没有找到相关文章，试试其他关键词。' : q ? '找到 ' + total + ' 篇文章' : '';
+  }
+  input.value = params.get('q') || '';
+  input.addEventListener('input', filterPosts);
+  search.hidden = false;
+  filterPosts();
+  </script>
+  {% endif %}
 </div>

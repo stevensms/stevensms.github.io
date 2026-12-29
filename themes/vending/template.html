@@ -77,7 +77,7 @@ a{color:inherit}
 .free-days{font-family:var(--disp);font-weight:900}.can-sub,.box-word{font-family:var(--disp);font-weight:800;letter-spacing:.06em}
 .pkg svg{display:block;width:100%;height:100%;overflow:visible}
 .pkg.empty{position:relative;filter:none}
-.pkg.empty::after{content:"补货中";position:absolute;inset:18% 8% 6%;display:grid;place-items:center;border:2px dashed rgba(228,233,239,.28);border-radius:8px;color:rgba(228,233,239,.45);font-family:var(--cn);font-size:clamp(.8rem,1.8vw,1.05rem);letter-spacing:.15em}
+.pkg.empty::after{content:"{{SOON}}";position:absolute;inset:18% 8% 6%;display:grid;place-items:center;border:2px dashed rgba(228,233,239,.28);border-radius:8px;color:rgba(228,233,239,.45);font-family:var(--cn);font-size:clamp(.8rem,1.8vw,1.05rem);letter-spacing:.15em}
 .coil{display:block;width:92%;height:clamp(14px,2.4vw,22px);margin-top:-6px;fill:none;stroke:#e4e9ef;stroke-width:1.6;opacity:.85}
 .coil g{transition:transform .7s var(--ease-out)}
 .tag{position:relative;z-index:2;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:.4rem;align-items:center;width:100%;
@@ -195,6 +195,10 @@ footer{margin-top:clamp(3rem,8vw,5rem);padding-top:1rem;border-top:1px solid #a9
   .lower{grid-template-columns:1fr}
   .menu{transform:none}
 }
+@media (max-width:560px){
+  /* the fixed switch button sat on top of the machine title on phones: give it its own row */
+  .top-switch{position:static;display:flex;justify-content:flex-end;padding:.6rem clamp(.75rem,3vw,2rem) 0}
+}
 @media (max-width:420px){
   .tag{grid-template-columns:1fr;row-gap:.1rem;padding:.3rem .35rem}
   .tag b{grid-row:auto;font-size:1rem}
@@ -259,10 +263,17 @@ footer{margin-top:clamp(3rem,8vw,5rem);padding-top:1rem;border-top:1px solid #a9
 
 <script>
 const DATA = {{DATA}};
-Object.values(DATA).forEach(it => { if (it.href) it.href = "../" + it.href; });
 const CATS = {{CATS}};
-const STATUS = {try:"可试用",demo:"演示版",show:"仅展示",soon:"补货中"};
+const STATUS = {{STATUS}};
 const OPENABLE = s => s === "try" || s === "demo";
+// Sub-sites live in their own repositories, so a local dev server cannot serve them:
+// on localhost / file:// work links go to the matching online page; in production
+// the plain relative "../" paths are unchanged.
+const PROD = "https://stevensms.github.io/";
+const LOCAL = location.protocol === "file:" || /^(localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\]|::1)$/i.test(location.hostname);
+const BASE = LOCAL ? PROD : "../";
+Object.values(DATA).forEach(it => { if (it.href) it.href = BASE + it.href; });
+if (LOCAL) document.querySelectorAll("a.slot[data-href]").forEach(a => { a.href = PROD + a.dataset.href; });
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const $ = s => document.querySelector(s);
 const led = $("#led"), ledcap = $("#ledcap"), ticket = $("#ticket"), mouth = $("#mouth"), machine = $("#machine");
@@ -304,7 +315,7 @@ function showTicket(code){
   if (it.status === "show"){ art = '<img src="../img/imagestudio.webp" alt="图片工作室生成的样图：一瓶金色精华液" width="320" height="320">'; wide = " wide"; }
   const act = OPENABLE(it.status)
     ? `<a class="go" href="${it.href}">打开${ARROW}</a>`
-    : `<span class="go" aria-disabled="true">${it.status === "show" ? "正在搬家" : "补货中"}</span>`;
+    : `<span class="go" aria-disabled="true">${it.status === "show" ? "正在搬家" : STATUS[it.status]}</span>`;
   ticket.innerHTML = `<div class="t-pkg${wide}">${art}</div>
     <div class="t-body"><div class="t-code">${code} · ${STATUS[it.status]}</div><h3 class="t-name">${it.name}</h3><p class="t-desc">${it.desc}</p></div>
     <div class="t-act">${act}<button class="back" type="button">放回去，再挑一个</button></div>`;

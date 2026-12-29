@@ -1,5 +1,5 @@
 title: Steven
-description: Steven 的个人网站：每天的写作、和 AI 一起做的小东西、最近在读的书。
+description: Steven 在 AI 时代的个人数字空间。写作、读书，和 AI 一起做点好玩的东西。
 url: https://stevensms.github.io
 baseurl: ""
 lang: zh_CN
@@ -18,9 +18,16 @@ plugins:
 feed:
   path: feed.xml
 defaults:
+  - scope: { path: "" }
+    values:
+      image: /img/seaside-share.jpg
   - scope: { path: "", type: posts }
-    values: { layout: post }
+    values:
+      layout: post
+      section: writing
+      body_class: page-post
 exclude:
+  - drafts
   - tools
   - build.py
   - themes

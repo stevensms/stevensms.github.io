@@ -35,6 +35,7 @@
    "status": "try",
    "desc": "20 关四种玩法：恐龙接桥、鱼群规律、小鸟住窝、松鼠分松果。",
    "icon": "game",
+   "brief": "给孩子做的 20 关观察力游戏。",
    "group": "A"
   },
   {
@@ -68,7 +69,8 @@
    "status": "try",
    "desc": "从 2023 年 9 月 21 日起，一秒一秒往上数。罐子上就是今天的天数。",
    "icon": "hourglass",
-   "desc_html": "从 2023 年 9 月 21 日起，一秒一秒往上数。今天是第 <span class=\"free-days\">1,194</span> 天。",
+   "desc_html": "从 2023 年 9 月 21 日起，一秒一秒往上数。已经过去 <span class=\"free-days\">—</span> 天。",
+   "brief": "从 2023 年秋天开始，记录每一天。",
    "group": "B"
   },
   {
@@ -80,6 +82,7 @@
    "status": "try",
    "desc": "做出海网站时常用的 AI 与建站工具，一页看完。",
    "icon": "compass",
+   "brief": "我常用的 AI 和建站工具。",
    "group": "B"
   },
   {
@@ -91,6 +94,7 @@
    "status": "demo",
    "desc": "24 小时圆形排班图，一眼看出现在谁在班。原本是 Chrome 插件，这里用示例数据。",
    "icon": "clock",
+   "brief": "把一天的排班画成一只 24 小时时钟。",
    "group": "B"
   },
   {
@@ -102,6 +106,7 @@
    "status": "demo",
    "desc": "一句话生成一幅画。演示版不会真的生成，会从样品图里挑一张给你。",
    "icon": "image",
+   "brief": "选一句提示词，看看对应的样图。",
    "group": "C"
   },
   {
@@ -114,50 +119,17 @@
    "desc": "月线趋势、美林时钟、估值百分位放在一个面板。演示版是某一天的数据快照，不构成投资建议。",
    "icon": "thermo",
    "group": "C"
+  },
+  {
+   "code": "C3",
+   "short": "补货中",
+   "name": "补货中",
+   "pkg": "",
+   "href": "",
+   "status": "soon",
+   "desc": "下一件作品还在做。",
+   "group": "C"
   }
  ],
- "featured": [
-  {
-   "name": "图片工作室 Image Studio",
-   "icon": "image",
-   "href": "imagestudio/",
-   "status": "demo",
-   "desc": "一句话生成一幅画。"
-  },
-  {
-   "name": "GoldenHeat 投资温度计",
-   "icon": "thermo",
-   "href": "heat/",
-   "status": "demo",
-   "desc": "市场温度、美林时钟和估值放在一个面板。"
-  },
-  {
-   "name": "排班时钟 ShiftClock",
-   "icon": "clock",
-   "href": "shift/",
-   "status": "demo",
-   "desc": "24 小时圆形排班图。"
-  },
-  {
-   "name": "AI 工具导航",
-   "icon": "compass",
-   "href": "growth/",
-   "status": "try",
-   "desc": "做出海网站常用的 AI 与建站工具。"
-  },
-  {
-   "name": "自由计时器",
-   "icon": "hourglass",
-   "href": "smoke/",
-   "status": "try",
-   "desc": "从 2023-09-21 起一秒一秒往上数。"
-  },
-  {
-   "name": "儿童小游戏 ×3",
-   "icon": "game",
-   "href": "games/",
-   "status": "try",
-   "desc": "动物岛小侦探、大鱼吃小鱼、绿甲龙，给小朋友做的。"
-  }
- ]
+ "featured": ["A1", "B1", "B2", "C1", "B3"]
 }

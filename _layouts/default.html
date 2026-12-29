@@ -6,11 +6,15 @@
 <meta name="theme-color" content="#ffffff">
 {% seo %}
 {% feed_meta %}
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111318'/%3E%3Ctext x='16' y='22.5' font-family='Arial' font-weight='700' font-size='18' text-anchor='middle' fill='%23fff'%3ES%3C/text%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="/img/cat.svg">
 {%- if page.url == "/" %}
 <script>
-(function(){try{var q=new URLSearchParams(location.search).get('theme');if(q){localStorage.setItem('steven-theme',q);}
-if((q||localStorage.getItem('steven-theme'))==='vending'){location.replace('/vending/');}}catch(e){}})();
+// Honour old theme links as well as the switch inside the vending machine.
+try {
+  const theme = new URLSearchParams(location.search).get('theme');
+  if (theme === 'portal' || theme === 'vending') localStorage.setItem('steven-theme', theme);
+  if ((theme || localStorage.getItem('steven-theme')) === 'vending') location.replace('/vending/');
+} catch (e) {}
 </script>
 {%- endif %}
 <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
@@ -20,40 +24,39 @@ if((q||localStorage.getItem('steven-theme'))==='vending'){location.replace('/ven
 <a class="skip" href="#main">跳到正文</a>
 <header class="top" id="top">
   <div class="wrap top-in">
-    <a class="brand" href="/"><i aria-hidden="true">S</i><span>Steven</span></a>
+    <a class="brand" href="/"><img src="/img/cat.svg" alt="" width="32" height="32">Steven</a>
     <nav class="nav" aria-label="主导航">
-      {%- assign sec = page.section | default: "" %}
-      <a href="/writing/"{% if sec == "writing" %} aria-current="page"{% endif %}>写作</a>
-      <a href="/works/"{% if sec == "works" %} aria-current="page"{% endif %}>作品</a>
-      <a href="/about/"{% if sec == "about" %} aria-current="page"{% endif %}>关于</a>
+      <a href="/"{% if page.url == '/' %} aria-current="page"{% endif %}>首页</a>
+      <a href="/writing/"{% if page.section == 'writing' %} aria-current="page"{% endif %}>写作</a>
+      <a href="/works/"{% if page.section == 'works' %} aria-current="page"{% endif %}>作品</a>
+      <a href="/about/"{% if page.section == 'about' %} aria-current="page"{% endif %}>关于</a>
     </nav>
-    <button class="icon-btn" type="button" data-theme-to="vending" aria-label="切换到售货机版" title="切换到售货机版">{% include icon.html name="vend" %}</button>
+    <a class="switch" href="/vending/" data-vending aria-label="切换到小卖部" title="切换到售货机版">{% include icon.html name="vend" %}<span>小卖部</span></a>
   </div>
 </header>
-
 <main id="main">
 {{ content }}
 </main>
-
 <footer class="foot">
   <div class="wrap foot-in">
     <span>© {{ site.time | date: "%Y" }} Steven</span>
     <span class="foot-links">
-      <a href="/feed.xml">{% include icon.html name="rss" %}订阅</a>
+      <a href="/feed.xml">{% include icon.html name="rss" %}RSS 订阅</a>
       <a href="https://github.com/stevensms">{% include icon.html name="github" %}GitHub</a>
-      <button type="button" class="link-btn" data-theme-to="vending">售货机版</button>
+      <a href="/vending/" data-vending>售货机版</a>
     </span>
   </div>
 </footer>
 <script>
-document.querySelectorAll("[data-theme-to]").forEach(function(b){b.addEventListener("click",function(){
-  try{localStorage.setItem("steven-theme","vending");}catch(e){}
-  location.href="/vending/";
-});});
-var START=new Date("2023-09-21T11:00:00+08:00");
-document.querySelectorAll(".free-days").forEach(function(t){t.textContent=Math.floor((Date.now()-START)/864e5).toLocaleString("en-US");});
-var bar=document.getElementById("top"),on=function(){bar.classList.toggle("scrolled",scrollY>4);};
-addEventListener("scroll",on,{passive:true});on();
+document.querySelectorAll('[data-vending]').forEach(function (link) {
+  link.addEventListener('click', function () {
+    try { localStorage.setItem('steven-theme', 'vending'); } catch (e) {}
+  });
+});
+var start = new Date('2023-09-21T11:00:00+08:00');
+document.querySelectorAll('.free-days').forEach(function (t) {
+  t.textContent = Math.floor((Date.now() - start) / 864e5).toLocaleString('en-US');
+});
 </script>
 </body>
 </html>

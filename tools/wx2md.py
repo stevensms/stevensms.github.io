@@ -1,128 +1,34 @@
 #!/usr/bin/env python3
-"""Convert a published WeChat article (mp.weixin.qq.com/s/...) into a Jekyll post.
+"""兼容入口（旧命令）：python tools/wx2md.py <文章链接> [slug]
 
-Usage:  python3 tools/wx2md.py <article-url> [slug]
-Writes _posts/YYYY-MM-DD-<slug>.md and downloads images to assets/posts/<date>-<slug>/
-(WeChat images refuse hotlinking, so they must be stored locally.)
+参数保持不变，但行为已统一到 tools/import_post.py：
+- 现在只在 drafts/<日期>-<slug>/ 生成私有草稿（Git 忽略、不会上线），不再直接写 _posts/；
+- 检查草稿后显式发布：python tools/import_post.py publish drafts/<日期>-<slug>
+
+新入口（推荐）：python tools/import_post.py --help
+支持 Markdown 文件、JSON（文件/标准输入）、离线 --html-file、预览与显式发布。
 """
-import html, json, pathlib, re, subprocess, sys, datetime, hashlib
-from html.parser import HTMLParser
+import pathlib
+import sys
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
-UA = ("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 "
-      "(KHTML, like Gecko) Mobile/15E148 MicroMessenger/8.0.47")
-
-
-def fetch(url, out=None):
-    cmd = ["curl", "-sL", "-m", "60", "-A", UA, "-e", "https://mp.weixin.qq.com/", url]
-    if out:
-        subprocess.run(cmd + ["-o", str(out)], check=True)
-        return None
-    return subprocess.run(cmd, check=True, capture_output=True).stdout.decode("utf-8", "ignore")
-
-
-class MD(HTMLParser):
-    BLOCK = {"p", "section", "div", "h1", "h2", "h3", "h4", "blockquote", "li", "figure"}
-
-    def __init__(self):
-        super().__init__(convert_charrefs=True)
-        self.out, self.buf, self.stack, self.imgs = [], [], [], []
-        self.bold = 0
-        self.spans = []
-
-    def flush(self, prefix=""):
-        text = "".join(self.buf).replace("\u00a0", " ")
-        text = re.sub(r"[ \t]+", " ", text).strip()
-        text = re.sub(r"\*\*(\s*)\*\*", r"\1", text)
-        text = re.sub(r"\*\*\s+", "**", text) if text.count("**") % 2 == 0 else text.replace("**", "")
-        if text and text not in ("**", "****"):
-            self.out.append(prefix + text)
-        self.buf = []
-
-    def prefix(self):
-        for t in reversed(self.stack):
-            if t in ("h1", "h2"): return "## "
-            if t in ("h3", "h4"): return "### "
-            if t == "blockquote": return "> "
-            if t == "li": return "- "
-        return ""
-
-    def handle_starttag(self, tag, attrs):
-        a = dict(attrs)
-        if tag in self.BLOCK:
-            self.flush(self.prefix())
-        style = (a.get("style") or "").replace(" ", "")
-        if tag in ("strong", "b") or (tag == "span" and re.search(r"font-weight:(bold|[6-9]00)", style)):
-            self.bold += 1; self.spans.append(True); self.buf.append("**")
-        elif tag == "span":
-            self.spans.append(False)
-        if False:
-            pass
-        elif tag == "a" and (a.get("href") or "").startswith("http"):
-            self.href = a["href"]; self.buf.append("[")
-        elif tag == "br":
-            self.flush(self.prefix())
-        elif tag == "img":
-            src = a.get("data-src") or a.get("src") or ""
-            if src.startswith("http"):
-                self.flush(self.prefix())
-                self.imgs.append(src)
-                self.out.append(f"![]({{IMG{len(self.imgs) - 1}}})")
-        if tag in self.BLOCK:
-            self.stack.append(tag)
-
-    def handle_endtag(self, tag):
-        if tag in ("strong", "b") and self.bold:
-            self.bold -= 1; self.buf.append("**")
-        elif tag == "span" and self.spans and self.spans.pop() and self.bold:
-            self.bold -= 1; self.buf.append("**")
-        if tag == "a" and getattr(self, "href", None):
-            self.buf.append(f"]({self.href})"); self.href = None
-        if tag in self.BLOCK:
-            self.flush(self.prefix())
-            if tag in self.stack:
-                while self.stack and self.stack.pop() != tag:
-                    pass
-
-    def handle_data(self, data):
-        self.buf.append(data)
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import import_post
 
 
 def main():
-    url = sys.argv[1]
-    page = fetch(url)
-    title = re.search(r'<h1[^>]*id="activity-name"[^>]*>(.*?)</h1>', page, re.S)
-    title = html.unescape(re.sub(r"<[^>]+>", "", title.group(1))).strip() if title else "未命名"
-    ct = re.search(r'var ct = "(\d+)"', page)
-    ts = datetime.datetime.fromtimestamp(int(ct.group(1)), datetime.timezone(datetime.timedelta(hours=8))) if ct \
-        else datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8)))
-    body = re.search(r'id="js_content"[^>]*>(.*?)</div>\s*<script', page, re.S)
-    if not body:
-        raise SystemExit("找不到正文（文章可能已删除，或需要在微信内打开）")
-    p = MD(); p.feed(body.group(1)); p.flush()
-
-    slug = sys.argv[2] if len(sys.argv) > 2 else hashlib.md5(url.encode()).hexdigest()[:8]
-    date = ts.strftime("%Y-%m-%d")
-    img_dir = ROOT / f"assets/posts/{date}-{slug}"
-    lines = p.out
-    for i, src in enumerate(p.imgs):
-        ext = re.search(r"wx_fmt=(\w+)", src)
-        ext = (ext.group(1) if ext else "jpg").replace("jpeg", "jpg")
-        img_dir.mkdir(parents=True, exist_ok=True)
-        fetch(src, img_dir / f"{i + 1}.{ext}")
-        lines = [l.replace(f"{{IMG{i}}}", f"/assets/posts/{date}-{slug}/{i + 1}.{ext}") for l in lines]
-    # Drop trailing "原文链接 …" style footers and empty bold markers
-    lines = [l for l in lines if not re.fullmatch(r"\**\s*\**", l)]
-    plain = re.sub(r"[*>#\-!\[\]()]", "", " ".join(l for l in lines if not l.startswith("![")))
-    summary = plain[:70].rstrip("，。、；： ") + "…"
-
-    fm = {"title": title, "date": ts.strftime("%Y-%m-%d %H:%M:%S +0800"), "summary": summary, "wechat": url}
-    head = "---\n" + "".join(f"{k}: {json.dumps(v, ensure_ascii=False)}\n" for k, v in fm.items()) + "---\n\n"
-    out = ROOT / f"_posts/{date}-{slug}.md"
-    out.parent.mkdir(exist_ok=True)
-    out.write_text(head + "\n\n".join(lines) + "\n")
-    print(out, len(lines), "paragraphs,", len(p.imgs), "images")
+    args = sys.argv[1:]
+    if not args or args[0] in ("-h", "--help"):
+        print(__doc__.strip())
+        return 0
+    url, rest = args[0], args[1:]
+    if len(rest) > 1:
+        print("用法: python tools/wx2md.py <文章链接> [slug]", file=sys.stderr)
+        return 2
+    new_argv = ["wechat", url] + (["--slug", rest[0]] if rest else [])
+    print("[wx2md] 已统一到 import_post.py：先只生成私有草稿，确认后用 publish 发布。", file=sys.stderr)
+    return import_post.run(new_argv)
 
 
 if __name__ == "__main__":
-    main()
+    import_post.configure_stdio()
+    sys.exit(main())

@@ -1,19 +1,26 @@
 ---
 layout: default
-section: writing
-body_class: page-post
 ---
 <article class="wrap post">
   <header class="post-head">
-    <a class="crumb" href="/writing/">写作</a>
-    <h1>{{ page.title }}</h1>
-    <p class="post-meta"><time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%Y 年 %-m 月 %-d 日" }}</time>{% if page.wechat %}<span aria-hidden="true">·</span><a href="{{ page.wechat }}">公众号原文{% include icon.html name="out" %}</a>{% endif %}</p>
+    <a class="crumb" href="/writing/">所有文章</a>
+    <h1>{{ page.title | escape }}</h1>
+    <div class="post-meta">
+      <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%Y 年 %-m 月 %-d 日" }}</time>
+      {% include read-time.html post=page %}
+      {% if page.wechat %}<a href="{{ page.wechat | escape }}">公众号原文{% include icon.html name="out" %}</a>{% endif %}
+    </div>
+    {% if page.tags.size > 0 %}
+    <div class="post-tags">{% for tag in page.tags %}<a href="/writing/?q={{ tag | url_encode }}">#{{ tag | escape }}</a>{% endfor %}</div>
+    {% endif %}
   </header>
   <div class="prose">
 {{ content }}
   </div>
+  {% if page.previous or page.next %}
   <nav class="post-nav" aria-label="上一篇和下一篇">
-    {%- if page.previous %}<a class="prev" href="{{ page.previous.url }}"><small>上一篇</small><span>{{ page.previous.title }}</span></a>{% else %}<span></span>{% endif %}
-    {%- if page.next %}<a class="next" href="{{ page.next.url }}"><small>下一篇</small><span>{{ page.next.title }}</span></a>{% endif %}
+    {% if page.previous %}<a class="prev" href="{{ page.previous.url }}"><small>上一篇</small><span>{{ page.previous.title | escape }}</span></a>{% endif %}
+    {% if page.next %}<a class="next" href="{{ page.next.url }}"><small>下一篇</small><span>{{ page.next.title | escape }}</span></a>{% endif %}
   </nav>
+  {% else %}<a class="crumb end-link" href="/writing/">返回写作</a>{% endif %}
 </article>

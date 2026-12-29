@@ -4,11 +4,33 @@
 The main site (/, /writing/, /works/, /about/) is Jekyll: see _config.yml, _layouts/, _data/works.json.
 The old card-grid portal is archived under themes/portal (git tag theme-portal-v1).
 Switch buttons remember the choice in localStorage (key: steven-theme).
+
+The catalog is generated from _data/works.json (groups / items / status) — the one source
+of truth shared with the main site; the vending page keeps no copy of its own. "featured"
+belongs to the main homepage and is ignored here.
+
+The shelf is fixed hardware: three shelves (groups A/B/C) of three numbered cells (1/2/3)
+addressed by the 3x3 keypad, so an item must use an unused code A1..C3 with "group" set to
+the same letter. Anything that cannot fit — unknown code, duplicate cell, extra group,
+unknown pkg/status — is a hard build error; nothing is ever dropped silently.
+
+Links: on a local dev server (localhost / file://) work links point at
+https://stevensms.github.io/ because the sub-sites are separate repositories and are not
+checked out locally; in production the page keeps its plain relative paths.
 """
-import json, html, pathlib, sys
+import json, html, pathlib, re, sys
 
 ROOT = pathlib.Path(__file__).parent
-sys.path.insert(0, str(ROOT))
+DATA_FILE = ROOT / "_data" / "works.json"
+SHELF = ("A", "B", "C")                     # keypad letters = the three shelves
+CELLS = ("1", "2", "3")                     # keypad digits = the three numbered cells
+BEHAVIOR = ("try", "demo", "show", "soon")  # statuses the machine knows how to vend
+
+try:  # deterministic messages (incl. Chinese item names) even when stdout/stderr are piped,
+    sys.stdout.reconfigure(encoding="utf-8")  # where the locale may not be UTF-8 (e.g. Windows)
+    sys.stderr.reconfigure(encoding="utf-8")
+except (AttributeError, ValueError, OSError):
+    pass
 
 SVG = {
 "carton": '''<svg viewBox="0 0 100 130" aria-hidden="true"><path d="M22 44 50 24 78 44V126H22Z" fill="#2f9e58"/><path d="M22 44 50 24V126H22Z" fill="#000" opacity=".08"/><rect x="36" y="15" width="28" height="11" fill="#22803f"/><circle cx="50" cy="84" r="22" fill="#fff3d6"/><path d="M30 95q20-15 40 0Z" fill="#f2c14e"/><path d="M50 92q3-13-2-24" stroke="#6b3e1e" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M48 68q-10-2-14 6M48 68q10-4 14 4M48 68q-4-8-12-8M48 68q6-8 13-6" stroke="#2f9e58" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M30 100q5-3 10 0t10 0 10 0 10 0" stroke="#3b82c4" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>''',
@@ -21,51 +43,117 @@ SVG = {
 "thermo": '''<svg viewBox="0 0 100 130" aria-hidden="true"><rect x="22" y="22" width="56" height="104" rx="5" fill="#141414"/><rect x="22" y="22" width="56" height="10" rx="5" fill="#eab308"/><rect x="43" y="40" width="14" height="58" rx="7" fill="#262626" stroke="#3a3a3a" stroke-width="1.5"/><rect x="46.5" y="62" width="7" height="38" rx="3.5" fill="#f97316"/><circle cx="50" cy="104" r="10" fill="#f97316" stroke="#262626" stroke-width="3"/><path d="M60 48h6M60 58h4M60 68h6M60 78h4M60 88h6" stroke="#eab308" stroke-width="1.6"/><text class="box-word" x="50" y="124" text-anchor="middle" font-size="9" fill="#eab308">GOLDENHEAT</text></svg>''',
 }
 
-CATS = [("A", "游戏", "给孩子做的小游戏"), ("B", "工具", "自己天天在用的小工具"), ("C", "AI 实验", "AI 驱动的产品，放的是演示版")]
-ITEMS = [
-    dict(code="A1", cover="animal-island", short="动物岛", name="动物岛小侦探", pkg="carton", href="games/animal-island/", status="try",
-         desc="20 关四种玩法：恐龙接桥、鱼群规律、小鸟住窝、松鼠分松果。"),
-    dict(code="A2", cover="fish-game", short="大鱼吃小鱼", name="大鱼吃小鱼", pkg="fishcan", href="games/fish-game/", status="try",
-         desc="小朋友设计的游戏。和印鱼伙伴找小鱼、躲大鱼，挑战吃满 110 条。"),
-    dict(code="A3", cover="jurassic", short="绿甲龙", name="绿甲龙群龙大战", pkg="dinobag", href="games/jurassic-ankylosaurus/", status="try",
-         desc="吃蕨草和黄金果，躲进草丛，用尾锤反击。四档难度。"),
-    dict(code="B1", cover="smoke", short="自由计时", name="自由计时器", pkg="freecan", href="smoke/", status="try",
-         desc="从 2023 年 9 月 21 日起，一秒一秒往上数。罐子上就是今天的天数。",
-         pdesc="从 2023 年 9 月 21 日起，一秒一秒往上数。今天是第 <span class=\"free-days\">1,194</span> 天。"),
-    dict(code="B2", cover="growth", short="AI 工具导航", name="AI 工具导航", pkg="toolbox", href="growth/", status="try",
-         desc="做出海网站时常用的 AI 与建站工具，一页看完。"),
-    dict(code="B3", cover="shift", short="排班时钟", name="排班时钟 ShiftClock", pkg="clockbox", href="shift/", status="demo",
-         desc="24 小时圆形排班图，一眼看出现在谁在班。原本是 Chrome 插件，这里用示例数据。"),
-    dict(code="C1", cover="imagestudio", short="图片工作室", name="图片工作室 Image Studio", pkg="blister", href="imagestudio/", status="demo",
-         desc="一句话生成一幅画。演示版不会真的生成，会从样品图里挑一张给你。"),
-    dict(code="C2", cover="heat", short="GoldenHeat", name="GoldenHeat 投资温度计", pkg="thermo", href="heat/", status="demo",
-         desc="月线趋势、美林时钟、估值百分位放在一个面板。演示版是某一天的数据快照，不构成投资建议。"),
-    dict(code="C3", short="补货中", name="补货中", pkg=None, href="", status="soon", desc="下一件正在做，过几天再来看看。"),
-]
-STATUS = {"try": "可试用", "demo": "演示版", "show": "仅展示", "soon": "补货中"}
+def die(msg):
+    sys.exit("build.py: " + msg)
+
+
+def esc(x):
+    return html.escape(str(x), quote=True)
+
+
+def js(obj):
+    # JSON for an inline <script>: escape "<" so a "</script>" inside data cannot break out.
+    return json.dumps(obj, ensure_ascii=False).replace("<", "\\u003c")
+
+
+def load_works():
+    try:
+        doc = json.loads(DATA_FILE.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        die(f"{DATA_FILE.name} not found: {DATA_FILE}")
+    except json.JSONDecodeError as exc:
+        die(f"{DATA_FILE.name} is not valid JSON: {exc}")
+    groups, items, status = doc.get("groups"), doc.get("items"), doc.get("status")
+    if not isinstance(groups, list) or not isinstance(items, list) or not isinstance(status, dict):
+        die('_data/works.json needs "groups" (list), "items" (list) and "status" (map)')
+    return groups, items, status
+
+
+def validate(groups, items, status):
+    """Fixed shelf: 3 rows (A/B/C) x 3 numbered cells; refuse anything that cannot fit."""
+    keys = [g.get("key") for g in groups]
+    if keys != list(SHELF):
+        die(f'"groups" must be exactly {"/".join(SHELF)} in this order, got {keys} — the machine has three shelves')
+    for g in groups:
+        if not str(g.get("name") or "").strip():
+            die(f'group {g.get("key")}: missing "name"')
+    seen = {}
+    for it in items:
+        code = it.get("code")
+        where = f'item "{code}"' if code else "item without a code"
+        if not (isinstance(code, str) and len(code) == 2 and code[0] in SHELF and code[1] in CELLS):
+            die(f"{where}: unsupported code — the 3x3 shelf only takes A1..C3 "
+                "(letter A/B/C + number 1/2/3); remove the item or extend the machine, nothing is dropped silently")
+        if code in seen:
+            die(f'{where}: cell {code} is already taken by "{seen[code].get("name")}"')
+        seen[code] = it
+        if str(it.get("group") or "") != code[0]:
+            die(f'{where}: "group" must be "{code[0]}" to match the code')
+        st = it.get("status")
+        if not isinstance(st, str) or st not in status or not str(status[st] or "").strip():
+            die(f'{where}: status "{st}" needs a label in "_data/works.json" -> "status"')
+        if st not in BEHAVIOR:
+            die(f'{where}: the machine only knows {" / ".join(BEHAVIOR)} — "{st}" has no vending behavior')
+        for field in ("name", "desc"):
+            if not str(it.get(field) or "").strip():
+                die(f'{where}: missing "{field}"')
+        href = str(it.get("href") or "")
+        if href and (href.startswith((".", "/")) or ":" in href):
+            die(f'{where}: href must be a plain relative path like "games/animal-island/", got "{href}"')
+        if not href and st in ("try", "demo"):
+            die(f'{where}: status "{st}" opens a site, so "href" is required')
+        pkg = str(it.get("pkg") or "")
+        if pkg and pkg not in SVG:
+            die(f'{where}: unknown pkg "{pkg}" (known: {", ".join(sorted(SVG))})')
+        if not pkg and st != "soon":
+            die(f'{where}: only a restocking ("soon") cell may have an empty pkg')
 
 def coil():
     loops = "".join(f'<ellipse cx="{x}" cy="12" rx="5.5" ry="9" transform="rotate(18 {x} 12)"/>' for x in range(-12, 130, 10))
     return f'<svg class="coil" viewBox="0 0 110 24" preserveAspectRatio="none" aria-hidden="true"><g>{loops}</g></svg>'
 
 def slot(it):
-    e = html.escape
+    label = esc(LABELS[it["status"]])
     tag = "a" if it["href"] else "button"
-    attrs = f'href="../{it["href"]}"' if it["href"] else 'type="button"'
+    attrs = f'href="../{esc(it["href"])}" data-href="{esc(it["href"])}"' if it["href"] else 'type="button"'
     pkg = f'<span class="pkg">{SVG[it["pkg"]]}</span>' if it["pkg"] else '<span class="pkg empty"></span>'
-    return (f'<{tag} class="slot s-{it["status"]}" {attrs} data-code="{it["code"]}" '
-            f'aria-label="{it["code"]} {e(it["name"])}，{STATUS[it["status"]]}">'
+    return (f'<{tag} class="slot s-{it["status"]}" {attrs} data-code="{it["code"]}" style="grid-column:{it["code"][1]}" '
+            f'aria-label="{it["code"]} {esc(it["name"])}，{label}">'
             f'{pkg}{coil()}'
-            f'<span class="tag"><b>{it["code"]}</b><span class="tname">{e(it["short"])}</span>'
-            f'<i class="st st-{it["status"]}">{STATUS[it["status"]]}</i></span></{tag}>')
-
-rows = "".join(f'<div class="row" role="group" aria-label="{c[1]}"><span class="rowlab" aria-hidden="true">{c[0]} · {c[1]}</span>' + "".join(slot(i) for i in ITEMS[r*3:r*3+3]) + '</div>' for r, c in enumerate(CATS))
-data = {i["code"]: {k: i[k] for k in ("name", "desc", "href", "status")} for i in ITEMS}
-cats = [{"code": c[0], "name": c[1], "note": c[2]} for c in CATS]
+            f'<span class="tag"><b>{it["code"]}</b><span class="tname">{esc(it["short"])}</span>'
+            f'<i class="st st-{it["status"]}">{label}</i></span></{tag}>')
 
 # ---------- theme: vending (served at /vending/) ----------
-tpl = (ROOT / "themes/vending/template.html").read_text()
-out = tpl.replace("{{ROWS}}", rows).replace("{{DATA}}", json.dumps(data, ensure_ascii=False)).replace("{{CATS}}", json.dumps(cats, ensure_ascii=False))
+groups, items, status = load_works()
+validate(groups, items, status)
+LABELS = {k: str(v) for k, v in status.items()}
+groups = [{"key": str(g["key"]), "name": str(g["name"]), "note": str(g.get("note") or "")} for g in groups]
+items = [{**it, "pkg": str(it.get("pkg") or ""), "href": str(it.get("href") or ""),
+          "name": str(it["name"]), "desc": str(it["desc"]), "short": str(it.get("short") or it["name"])} for it in items]
+
+rows = ""
+for g in groups:
+    shelf = sorted((i for i in items if i["group"] == g["key"]), key=lambda i: i["code"])
+    if not shelf:
+        continue
+    rows += (f'<div class="row" role="group" aria-label="{esc(g["name"])}">'
+             f'<span class="rowlab" aria-hidden="true">{esc(g["key"])} · {esc(g["name"])}</span>'
+             + "".join(slot(i) for i in shelf) + '</div>')
+data = {i["code"]: {k: i[k] for k in ("name", "desc", "href", "status")} for i in items}
+cats = [{"code": g["key"], "name": g["name"], "note": g["note"]} for g in groups]
+
+tpl = (ROOT / "themes/vending/template.html").read_text(encoding="utf-8")
+PLACEHOLDERS = ("ROWS", "DATA", "CATS", "STATUS", "SOON")
+unknown = sorted(set(re.findall(r"\{\{(\w+)\}\}", tpl)) - set(PLACEHOLDERS))
+if unknown:
+    die(f"themes/vending/template.html has unknown placeholders: {unknown}")
+missing = [p for p in PLACEHOLDERS if "{{" + p + "}}" not in tpl]
+if missing:
+    die(f"themes/vending/template.html is missing placeholders: {missing}")
+values = {"ROWS": rows, "DATA": js(data), "CATS": js(cats), "STATUS": js(LABELS),
+          "SOON": LABELS.get("soon", "").replace("\\", "\\\\").replace('"', '\\"')}
+out = re.sub(r"\{\{(\w+)\}\}", lambda m: values[m.group(1)], tpl)
 (ROOT / "vending").mkdir(exist_ok=True)
-(ROOT / "vending/index.html").write_text(out)
+(ROOT / "vending/index.html").write_text(out, encoding="utf-8")
 print("vending/index.html", len(out))
+print(f"  {len(groups)} shelves / {len(items)} cells, {sum(1 for i in items if i['status'] == 'soon')} restocking")

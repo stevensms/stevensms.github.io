@@ -1,2 +1,6 @@
 .impeccable/
 __pycache__/
+/drafts/
+/_site/
+/.jekyll-cache/
+/.jekyll-metadata

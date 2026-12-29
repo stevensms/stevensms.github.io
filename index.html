@@ -4,71 +4,85 @@ body_class: page-home
 ---
 <div class="wrap home">
   <section class="hello">
-    <h1>你好，我是 Steven。</h1>
-    <p>白天上班，晚上和 AI 一起做点小东西，顺手把想法写下来。</p>
+    <picture>
+      <source media="(max-width: 640px)" srcset="/img/seaside-small.webp">
+      <img src="/img/seaside.webp" width="2048" height="688" alt="" fetchpriority="high">
+    </picture>
+    <div class="intro">
+      <h1>你好，我是 Steven。</h1>
+      <p>这里是我在 AI 时代的个人数字空间。<br>写文章，读书，和 AI 一起做点小东西。</p>
+    </div>
+    <a class="machine-door" href="/vending/" data-vending aria-label="走进 Steven 的 AI 小卖部"><span>逛逛小卖部</span></a>
   </section>
 
   <div class="cols">
-    <section class="col-main" aria-labelledby="h-writing">
+    <section class="writing-block" aria-labelledby="h-writing">
       <div class="block-head">
-        <h2 id="h-writing">最近写作</h2>
-        {% if site.posts.size > 0 %}<a class="more" href="/writing/">全部 {{ site.posts.size }} 篇{% include icon.html name="arrow" %}</a>{% endif %}
+        <h2 id="h-writing">{% include icon.html name="pen" %}最近写作</h2>
+        <a class="more" href="/writing/">全部文章{% include icon.html name="arrow" %}</a>
       </div>
       {% if site.posts.size > 0 %}
       <ol class="posts">
-        {%- for post in site.posts limit: 8 %}
+        {% for post in site.posts limit:3 %}
         <li class="post-item">
           <a href="{{ post.url }}">
-            <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y.%m.%d" }}</time>
-            <h3>{{ post.title }}</h3>
-            <p>{{ post.summary | default: post.excerpt | strip_html | truncate: 90 }}</p>
+            {% if forloop.first %}
+            <div class="post-meta"><time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y 年 %-m 月 %-d 日" }}</time>{% include read-time.html post=post %}</div>
+            <h3>{{ post.title | escape }}</h3>
+            <p>{{ post.summary | default: post.excerpt | strip_html | normalize_whitespace | truncate: 110 | escape }}</p>
+            <span class="read-link">阅读全文{% include icon.html name="arrow" %}</span>
+            {% else %}
+            <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%m.%d" }}</time>
+            <h3>{{ post.title | escape }}</h3>
+            {% endif %}
           </a>
         </li>
-        {%- endfor %}
+        {% endfor %}
       </ol>
-      {% else %}
-      <p class="empty">第一篇正在路上。</p>
-      {% endif %}
+      {% else %}<p class="empty">第一篇正在路上。</p>{% endif %}
     </section>
 
-    <aside class="col-side">
-      <section class="side-block" aria-labelledby="h-works">
-        <div class="block-head">
-          <h2 id="h-works">在做的东西</h2>
-          <a class="more" href="/works/">全部{% include icon.html name="arrow" %}</a>
-        </div>
-        <ul class="works works--compact">
-          {%- for w in site.data.works.featured %}{% include work-row.html w=w %}{% endfor %}
-        </ul>
-      </section>
+    <section class="work-block" aria-labelledby="h-works">
+      <div class="block-head">
+        <h2 id="h-works">{% include icon.html name="box" %}我的作品</h2>
+        <a class="more" href="/works/">全部作品{% include icon.html name="arrow" %}</a>
+      </div>
+      <ul class="works works--compact">
+        {% for code in site.data.works.featured %}
+          {% assign item = site.data.works.items | where: 'code', code | first %}
+          {% if item and item.status != 'soon' %}{% include work-row.html w=item size="compact" %}{% endif %}
+        {% endfor %}
+      </ul>
+    </section>
 
-      {%- assign rd = site.data.reading %}
-      {%- if rd and rd.current.size > 0 %}
-      <section class="side-block" aria-labelledby="h-reading">
-        <div class="block-head">
-          <h2 id="h-reading">在读</h2>
-          {% if rd.read != "" %}<span class="side-note">{{ rd.year }} 年读过 {{ rd.read }}</span>{% endif %}
-        </div>
-        <ul class="books">
-          {%- for b in rd.current %}
-          <li class="book">
-            <img src="{{ b.cover }}" alt="" width="40" height="58" loading="lazy" decoding="async">
-            <span><b>{{ b.title }}</b><small>{{ b.author }}</small></span>
-          </li>
-          {%- endfor %}
-        </ul>
-      </section>
-      {%- endif %}
+    {% assign rd = site.data.reading %}
+    {% if rd and rd.current.size > 0 %}
+    <section class="reading-block" aria-labelledby="h-reading">
+      <div class="block-head">
+        <h2 id="h-reading">{% include icon.html name="book" %}最近在读</h2>
+        {% if rd.read and rd.read != '' %}<span class="side-note">{{ rd.year }} 年读过 {{ rd.read }}</span>{% endif %}
+      </div>
+      <ul class="books">
+        {% for b in rd.current limit:4 %}
+        <li>
+          {% if b.link %}<a href="{{ b.link | escape }}" class="book">{% else %}<span class="book">{% endif %}
+            <img src="{{ b.cover | escape }}" alt="" width="85" height="122" loading="lazy" decoding="async">
+            <b>{{ b.title | escape }}</b><small>{{ b.author | escape }}</small>
+          {% if b.link %}</a>{% else %}</span>{% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
 
-      {%- assign sp = site.data.sport %}
-      {%- if sp and sp.items.size > 0 %}
-      <section class="side-block" aria-labelledby="h-sport">
-        <div class="block-head"><h2 id="h-sport">运动</h2>{% if sp.note %}<span class="side-note">{{ sp.note }}</span>{% endif %}</div>
-        <ul class="sport">
-          {%- for s in sp.items limit: 4 %}<li><span>{{ s.what }}</span><b>{{ s.value }}</b><time>{{ s.date }}</time></li>{% endfor %}
-        </ul>
-      </section>
-      {%- endif %}
-    </aside>
+    {% assign sp = site.data.sport %}
+    {% if sp and sp.items.size > 0 %}
+    <section class="sport-block" aria-labelledby="h-sport">
+      <div class="block-head"><h2 id="h-sport">{% include icon.html name="run" %}运动</h2>{% if sp.note %}<span class="side-note">{{ sp.note | escape }}</span>{% endif %}</div>
+      <ul class="sport">
+        {% for s in sp.items limit:4 %}<li><span>{{ s.what | escape }}</span><b>{{ s.value | escape }}</b><time>{{ s.date }}</time></li>{% endfor %}
+      </ul>
+    </section>
+    {% endif %}
   </div>
 </div>
