@@ -118,9 +118,13 @@ def mark_ignored(ids):
                       encoding="utf-8")
 
 
+NUMERALS = {"一": "1", "二": "2", "三": "3", "四": "4", "五": "5", "六": "6", "七": "7", "八": "8", "九": "9", "十": "10"}
+
+
 def parse_command(text, count):
-    """识别：加 N 3 / 忽略 N / 全部加 / 都不要 / 纯序号。歧义返回 None。"""
-    t = (text or "").strip()
+    """识别：加 N 3 / 忽略 N / 全部加 / 都不要 / 纯序号；「第X本」的中文数字也会认。歧义返回 None。"""
+    t = re.sub(r"第([一二三四五六七八九十]{1,2})", lambda m: "第" + NUMERALS.get(m.group(1), m.group(1)),
+               (text or "").strip())
     if not t or len(t) > 300:
         return None
     nums = sorted({int(n) for n in re.findall(r"\d{1,2}", t)})
