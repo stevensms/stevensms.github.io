@@ -1,0 +1,89 @@
+name: Bookshelf review
+
+# 处理「书架提名」Issue 的回复与关闭：
+# - 仅仓库主（stevensms）的评论会被执行；其他访客的评论一律跳过；
+# - 评论指令：加 1 3 / 忽略 2 / 全部加 / 都不要；
+# - 执行后会提交 _data/reading.json、封面与忽略台账，并在同一流水线内构建部署。
+on:
+  issue_comment:
+    types: [created]
+  issues:
+    types: [closed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: reading-review
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    if: >-
+      vars.WEREAD_PAGES_ENABLED == 'true' &&
+      contains(github.event.issue.labels.*.name, 'bookshelf-suggestion') &&
+      ((github.event_name == 'issue_comment' && github.event.comment.user.login == 'stevensms') ||
+       (github.event_name == 'issues' && github.event.issue.state == 'closed'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+    outputs:
+      changed: ${{ steps.run.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Review comment or closed issue
+        id: run
+        env:
+          WEREAD_API_KEY: ${{ secrets.WEREAD_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
+          COMMENT_BODY: ${{ github.event.comment.body }}
+          COMMENT_AUTHOR: ${{ github.event.comment.user.login }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          set -o pipefail
+          if [ "${{ github.event_name }}" = "issue_comment" ]; then
+            printf '%s' "$COMMENT_BODY" | python3 tools/reading_review.py comment --issue "$ISSUE_NUMBER" --author "$COMMENT_AUTHOR" | tee /tmp/review.json
+          else
+            python3 tools/reading_review.py close --issue "$ISSUE_NUMBER" | tee /tmp/review.json
+          fi
+          changed=$(python3 -c "import json;print(str(json.load(open('/tmp/review.json')).get('changed', False)).lower())")
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+      - name: Commit and push bookshelf changes
+        if: steps.run.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add _data/reading.json assets/reading _data/reading-suggestions.json
+          git commit -q -m "Apply bookshelf review (issue #${{ github.event.issue.number }})"
+          git push origin main
+
+  build:
+    needs: apply
+    if: needs.apply.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/configure-pages@v5
+      - uses: actions/jekyll-build-pages@v1
+      - uses: actions/upload-pages-artifact@v3
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

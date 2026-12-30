@@ -161,6 +161,60 @@ def candidates(key):
     return stats, rows
 
 
+def recent_candidates(key, *, days, min_minutes, limit, ignore_days):
+    """只读提名：近 N 天读过 且（读完 或累计约 ≥M 分钟）；忽略冷却期内不重复提名。"""
+    books = shelf(key)
+    skip = {identity(book) for book in snapshot()["current"]}
+    ledger = ROOT / "_data/reading-suggestions.json"
+    ignored = {}
+    if ledger.is_file():
+        try:
+            ignored = json.loads(ledger.read_text(encoding="utf-8")).get("ignored") or {}
+        except (OSError, ValueError):
+            ignored = {}
+    now = datetime.datetime.now(BEIJING)
+    cutoff = now.timestamp() - days * 86400
+    rows, warnings, recent = [], [], 0
+    for book_id, book in books.items():
+        if book_id in skip:
+            continue
+        stamp = nonnegative_int(book.get("readUpdateTime"))
+        if not stamp or stamp < cutoff:
+            continue
+        seen = ignored.get(book_id)
+        if seen:
+            try:
+                base = datetime.datetime.fromisoformat(str(seen)).replace(tzinfo=BEIJING).timestamp()
+                if now.timestamp() - base < ignore_days * 86400:
+                    continue
+            except ValueError:
+                pass
+        recent += 1
+        try:
+            state = call(key, "/book/getprogress", bookId=book_id).get("book") or {}
+        except ReadingError:
+            warnings.append(book_id)
+            continue
+        finished = nonnegative_int(state.get("progress")) == 100 and bool(state.get("finishTime"))
+        seconds = nonnegative_int(state.get("readingTime"))
+        if seconds is None:
+            seconds = nonnegative_int(state.get("recordReadingTime"))
+        if not finished and (seconds is None or seconds < min_minutes * 60):
+            continue
+        rows.append({"id": book_id, "title": book["title"], "author": book.get("author") or "",
+                     "minutes": (seconds // 60) if seconds is not None else None,
+                     "finished": finished,
+                     "last_read": datetime.datetime.fromtimestamp(stamp, BEIJING).date().isoformat(),
+                     "stamp": stamp})
+    rows.sort(key=lambda row: row["stamp"], reverse=True)
+    qualifying = len(rows)
+    for row in rows:
+        row.pop("stamp")
+    return {"v": 1, "ok": True, "action": "suggest", "window_days": days, "min_minutes": min_minutes,
+            "recent_checked": recent, "qualifying": qualifying, "warnings": warnings,
+            "candidates": rows[:limit]}
+
+
 def snapshot():
     return json.loads((ROOT / "_data/reading.json").read_text(encoding="utf-8"))
 
@@ -258,6 +312,11 @@ def main():
     listing.add_argument("--limit", type=int, default=12, help="0 表示全部")
     listing.add_argument("--query", default="", help="书名或作者")
     commands.add_parser("select", help="按 ID 顺序保存精选书架").add_argument("ids", nargs="+")
+    suggesting = commands.add_parser("suggest", help="只读提名：近 N 天读过且（读完或累计约 ≥M 分钟）")
+    suggesting.add_argument("--days", type=int, default=30, help="最近阅读窗口（天）")
+    suggesting.add_argument("--min-minutes", type=int, default=15, help="累计时长下限（分钟）")
+    suggesting.add_argument("--limit", type=int, default=5, help="最多输出条数")
+    suggesting.add_argument("--ignore-days", type=int, default=30, help="忽略后的冷却期（天）")
     args = parser.parse_args()
     if args.action == "configure":
         import getpass
@@ -275,6 +334,10 @@ def main():
         for row in matches[:args.limit or None]:
             print(row["id"], row["title"], row["author"], duration(row["annual"]), row["last_read"] or "—",
                   "读完" if row["finished"] else "—", sep="\t")
+    elif args.action == "suggest":
+        print(json.dumps(recent_candidates(key, days=args.days, min_minutes=args.min_minutes,
+                                           limit=args.limit, ignore_days=args.ignore_days),
+                         ensure_ascii=False))
     elif args.action == "select":
         print(summary(select(key, args.ids)), "已保存到本地，未发布。")
     elif args.action == "sync":

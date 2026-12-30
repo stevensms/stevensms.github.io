@@ -4,6 +4,16 @@ on:
   schedule:
     - cron: '17 23 * * 0'
   workflow_dispatch:
+    inputs:
+      suggest_days:
+        description: "提名窗口天数（留空=30，演练可改 90）"
+        required: false
+      suggest_min_minutes:
+        description: "累计时长下限/分钟（留空=15，演练可改 1）"
+        required: false
+      suggest_dry_run:
+        description: "只演练不建 Issue（true/false）"
+        required: false
   push:
     branches: [main]
 
@@ -15,6 +25,30 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  suggest:
+    if: vars.WEREAD_PAGES_ENABLED == 'true' && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Propose bookshelf candidates
+        env:
+          WEREAD_API_KEY: ${{ secrets.WEREAD_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
+          SUGGEST_DAYS: ${{ inputs.suggest_days }}
+          SUGGEST_MIN_MINUTES: ${{ inputs.suggest_min_minutes }}
+          SUGGEST_DRY_RUN: ${{ inputs.suggest_dry_run }}
+        run: |
+          args=""
+          case "$SUGGEST_DAYS" in ''|*[!0-9]*) ;; *) args="$args --days $SUGGEST_DAYS";; esac
+          case "$SUGGEST_MIN_MINUTES" in ''|*[!0-9]*) ;; *) args="$args --min-minutes $SUGGEST_MIN_MINUTES";; esac
+          if [ "$SUGGEST_DRY_RUN" = "true" ]; then args="$args --dry-run"; fi
+          python3 tools/reading_review.py propose $args
+
   build:
     if: vars.WEREAD_PAGES_ENABLED == 'true' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
