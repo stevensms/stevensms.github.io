@@ -26,7 +26,8 @@ concurrency:
 
 jobs:
   suggest:
-    if: vars.WEREAD_PAGES_ENABLED == 'true' && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    # 提名开关独立控制（隐私展示方案确认前保持关闭）：需同时设置 WEREAD_SUGGEST_ENABLED=true
+    if: vars.WEREAD_PAGES_ENABLED == 'true' && vars.WEREAD_SUGGEST_ENABLED == 'true' && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     permissions:
       contents: read
