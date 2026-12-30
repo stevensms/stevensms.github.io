@@ -13,7 +13,7 @@
 try {
   const theme = new URLSearchParams(location.search).get('theme');
   if (theme === 'portal' || theme === 'vending') localStorage.setItem('steven-theme', theme);
-  if ((theme || localStorage.getItem('steven-theme')) === 'vending') location.replace('/vending/');
+  if (!location.hash && (theme || localStorage.getItem('steven-theme')) === 'vending') location.replace('/vending/');
 } catch (e) {}
 </script>
 {%- endif %}
@@ -24,11 +24,11 @@ try {
 <a class="skip" href="#main">跳到正文</a>
 <header class="top" id="top">
   <div class="wrap top-in">
-    <a class="brand" href="/">steven</a>
     <nav class="nav" aria-label="主导航">
       <a href="/"{% if page.url == '/' %} aria-current="page"{% endif %}>首页</a>
-      <a href="/writing/"{% if page.section == 'writing' %} aria-current="page"{% endif %}>写作</a>
+      <a href="/writing/"{% if page.section == 'writing' %} aria-current="page"{% endif %}>记录</a>
       <a href="/works/"{% if page.section == 'works' %} aria-current="page"{% endif %}>作品</a>
+      {% if site.data.reading.current.size > 0 %}<a href="/reading/"{% if page.section == 'reading' %} aria-current="page"{% endif %}>书架</a>{% endif %}
       <a href="/about/"{% if page.section == 'about' %} aria-current="page"{% endif %}>关于</a>
     </nav>
     <a class="switch" href="/vending/" data-vending aria-label="切换到小卖部" title="切换到售货机版">{% include icon.html name="vend" %}<span>小卖部</span></a>
@@ -43,7 +43,7 @@ try {
     <span class="foot-links">
       <a href="/feed.xml">{% include icon.html name="rss" %}RSS 订阅</a>
       <a href="https://github.com/stevensms">{% include icon.html name="github" %}GitHub</a>
-      <a href="/vending/" data-vending>售货机版</a>
+      <a href="/vending/" data-vending>小卖部</a>
     </span>
   </div>
 </footer>

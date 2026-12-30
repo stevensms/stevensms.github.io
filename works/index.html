@@ -8,7 +8,7 @@ body_class: page-list
 <div class="wrap">
   <header class="page-head">
     <h1>作品</h1>
-    <p>都是和 AI 一起写的，能直接打开用。标「演示版」的原本需要后端，这里放的是不连后端的样子。</p>
+    <p>给孩子做的游戏、自己常用的工具，还有一些 AI 实验。标有「演示版」的作品用示例数据或样图展示效果。</p>
   </header>
   {%- for g in site.data.works.groups %}
   {%- assign list = site.data.works.items | where: "group", g.key %}

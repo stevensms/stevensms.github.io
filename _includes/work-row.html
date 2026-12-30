@@ -1,16 +1,23 @@
 {%- assign w = include.w -%}
-{%- assign url = w.href | prepend: '/' -%}
-{%- if jekyll.environment == 'development' -%}
-  {%- comment -%}The sub-sites live in separate Pages repositories.{%- endcomment -%}
-  {%- assign url = url | prepend: 'https://stevensms.github.io' -%}
-{%- endif -%}
 <li class="work">
+  {% if w.href and w.href != '' %}
+  {%- assign url = w.href | prepend: '/' -%}
+  {%- if jekyll.environment == 'development' -%}
+    {%- assign url = url | prepend: 'https://stevensms.github.io' -%}
+  {%- endif -%}
   <a class="work-link" href="{{ url | escape }}">
+  {% else %}
+  <div class="work-link">
+  {% endif %}
     <span class="work-icon">{% include icon.html name=w.icon %}</span>
     <span class="work-text">
       <span class="work-name">{{ w.name | escape }}{% if w.status != 'try' %}<span class="tag">{{ site.data.works.status[w.status] | escape }}</span>{% endif %}</span>
       <span class="work-desc">{% if include.size == 'compact' %}{{ w.brief | default: w.desc | escape }}{% elsif w.desc_html %}{{ w.desc_html }}{% else %}{{ w.desc | escape }}{% endif %}</span>
     </span>
+  {% if w.href and w.href != '' %}
     {% include icon.html name="out" %}
   </a>
+  {% else %}
+  </div>
+  {% endif %}
 </li>

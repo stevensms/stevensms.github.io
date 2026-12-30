@@ -1,18 +1,16 @@
 ---
 layout: default
+title: 笔记、阅读与作品
 body_class: page-home
 ---
 <div class="wrap home">
-  <section class="hello">
-    <h1 class="wordmark">steven</h1>
-    <p>白天上班，晚上和 AI 一起做点小东西。</p>
-  </section>
+  <h1 class="intro">有些想法写成笔记，有些做成作品。</h1>
 
   <div class="cols">
     <section class="writing-block" aria-labelledby="h-writing">
       <div class="block-head">
-        <h2 id="h-writing">{% include icon.html name="pen" %}最近写作</h2>
-        <a class="more" href="/writing/">全部文章{% include icon.html name="arrow" %}</a>
+        <h2 id="h-writing">{% include icon.html name="pen" %}最新记录</h2>
+        <a class="more" href="/writing/">全部记录{% include icon.html name="arrow" %}</a>
       </div>
       {% if site.posts.size > 0 %}
       <ol class="posts">
@@ -37,7 +35,7 @@ body_class: page-home
 
     <section class="work-block" aria-labelledby="h-works">
       <div class="block-head">
-        <h2 id="h-works">{% include icon.html name="box" %}我的作品</h2>
+        <h2 id="h-works">{% include icon.html name="box" %}精选作品</h2>
         <a class="more" href="/works/">全部作品{% include icon.html name="arrow" %}</a>
       </div>
       <ul class="works works--compact">
@@ -50,18 +48,21 @@ body_class: page-home
 
     {% assign rd = site.data.reading %}
     {% if rd and rd.current.size > 0 %}
-    <section class="reading-block" aria-labelledby="h-reading">
+    <section class="reading-block" id="reading" aria-labelledby="h-reading">
       <div class="block-head">
-        <h2 id="h-reading">{% include icon.html name="book" %}最近在读</h2>
-        {% if rd.read and rd.read != '' %}<span class="side-note">{{ rd.year }} 年读过 {{ rd.read }}</span>{% endif %}
+        <h2 id="h-reading">{% include icon.html name="book" %}我的书架</h2>
+        <a class="more" href="/reading/">全部书目{% include icon.html name="arrow" %}</a>
       </div>
+      {% if rd.read and rd.read != '' %}
+      <p class="side-note" title="微信读书年度统计，含听书{% if rd.updated %}，截至 {{ rd.updated | escape }}{% endif %}">{{ rd.year }} 年读过 {{ rd.read | escape }}{% if rd.finished and rd.finished != '' %} · 读完 {{ rd.finished | escape }}{% endif %}{% if rd.hours > 0 %} · 约 {{ rd.hours }} 小时{% endif %}</p>
+      {% endif %}
       <ul class="books">
         {% for b in rd.current limit:4 %}
         <li>
-          {% if b.link %}<a href="{{ b.link | escape }}" class="book">{% else %}<span class="book">{% endif %}
+          <a href="/reading/#book-{{ b.id | escape }}" class="book" aria-label="查看《{{ b.title | escape }}》的书评和阅读信息">
             <img src="{{ b.cover | escape }}" alt="" width="85" height="122" loading="lazy" decoding="async">
-            <b>{{ b.title | escape }}</b><small>{{ b.author | escape }}</small>
-          {% if b.link %}</a>{% else %}</span>{% endif %}
+            <b>{{ b.title | split: '：' | first | escape }}</b><small>{{ b.author | escape }}</small>
+          </a>
         </li>
         {% endfor %}
       </ul>

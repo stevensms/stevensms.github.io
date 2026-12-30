@@ -1,0 +1,68 @@
+---
+layout: default
+title: 我的书架
+description: 手动挑选的书，读过的时间、推荐理由和书评。
+section: reading
+body_class: page-reading
+---
+{% assign shelf = site.data.reading %}
+<div class="wrap library">
+  <header class="page-head">
+    <h1>{{ page.title }}</h1>
+    {% if shelf.read and shelf.read != '' %}
+    <p class="annual" title="微信读书年度统计，含听书{% if shelf.updated %}，截至 {{ shelf.updated | escape }}{% endif %}">
+      <span>{{ shelf.year }} 年读过 {{ shelf.read | escape }}{% if shelf.finished and shelf.finished != '' %}，读完 {{ shelf.finished | escape }}{% endif %}</span>
+      <span>{% if shelf.days and shelf.days != '' %}阅读 {{ shelf.days | escape }}{% if shelf.hours > 0 %}，{% endif %}{% endif %}{% if shelf.hours > 0 %}约 {{ shelf.hours }} 小时{% endif %}</span>
+    </p>
+    {% endif %}
+  </header>
+  {% if shelf.current.size > 0 %}
+  <div class="shelf-tools" hidden>
+    <div class="shelf-views" role="group" aria-label="书架视图">
+      <button type="button" aria-pressed="true" data-view="reviews">书评</button>
+      <button type="button" aria-pressed="false" data-view="covers">封面</button>
+    </div>
+    <select aria-label="筛选书目">
+      <option value="all">全部 {{ shelf.current.size }} 本</option>
+      <option value="recommended">我推荐的</option>
+      <option value="reviewed">我写过书评</option>
+      <option value="finished">已读完</option>
+    </select>
+    <div class="search">
+      <label>{% include icon.html name="search" %}<input type="search" aria-label="搜索书名、作者或书评" placeholder="搜索书名、作者或书评" autocomplete="off"></label>
+    </div>
+  </div>
+  <p class="shelf-status" role="status"></p>
+  <div class="shelf" data-view="reviews">
+    {% for book in shelf.current %}
+    <article class="volume" id="book-{{ book.id | escape }}" aria-labelledby="title-{{ book.id | escape }}"{% if book.finished %} data-finished{% endif %}{% if book.recommendation %} data-recommended{% endif %}{% if book.review %} data-reviewed{% endif %}>
+      <img src="{{ book.cover | escape }}" width="126" height="181" alt="" loading="lazy" decoding="async">
+      <div class="volume-body">
+        {% assign short_title = book.title | split: '：' | first %}
+        <h2 id="title-{{ book.id | escape }}"><a href="#book-{{ book.id | escape }}" aria-label="{{ book.title | escape }}">{{ short_title | escape }}<span>{{ book.title | remove_first: short_title | escape }}</span></a></h2>
+        <div class="volume-meta">
+          {% if book.author != '' %}<span>{{ book.author | escape }}</span>{% endif %}
+          {% if book.reading_time %}<span>累计 {{ book.reading_time | escape }}</span>{% endif %}
+          {% if book.finished %}<span>已读完</span>{% endif %}
+        </div>
+        <div class="volume-details">
+          {% if book.recommendation %}<p class="reason"><strong>我推荐</strong>{{ book.recommendation | escape }}</p>{% endif %}
+          {% if book.review %}
+          <p class="critique"><strong>我的书评</strong>{{ book.review | escape }}</p>
+          {% elsif book.reader_summary %}
+          <p class="critique"><span class="digest-label">读者书评 · AI 整理</span>{{ book.reader_summary | escape }}</p>
+          {% endif %}
+          <div class="volume-source">
+            {% if book.link %}<a href="{{ book.link | escape }}" aria-label="在微信读书查看《{{ book.title | escape }}》">微信读书{% include icon.html name="out" %}</a>{% endif %}
+            {% if book.recommend_percent %}<span>资深会员推荐率 {{ book.recommend_percent | escape }}（{{ book.reviewers }} 人点评）</span>{% endif %}
+          </div>
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  <script src="/assets/reading.js" defer></script>
+  {% else %}
+  <p class="empty">书架上还没有书。</p>
+  {% endif %}
+</div>

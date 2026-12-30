@@ -138,5 +138,33 @@ python tools/import_post.py publish drafts/2026-12-30-my-slug             # 发�
 ## 侧栏数据
 
 - 作品：只维护 `_data/works.json`（`featured` 为 code 列表，指向 `items` 里要显示在首页侧栏的作品）；改完运行 `python build.py`。
-- 在读：运行 `WEREAD_API_KEY=… python tools/update_reading.py` 刷新 `_data/reading.json`。私密书和童书不会公开。
 - 运动：编辑 `_data/sport.json`，格式见 `_data/sport.example.json`。文件不存在时，侧栏不显示运动这一块。
+
+### 微信读书：手动精选 + 自动统计
+
+1. 在 Windows 双击 `tools/reading_picker.pyw`，或在仓库根目录执行 `python tools/reading_picker.pyw`（Python 3.11+，需 Tk）。点「获取候选」。未配置时，可在[微信读书官方页面](https://weread.qq.com/r/weread-skills#setup)获取 API Key，在窗口内临时输入。不要将明文写入 `_config.yml`、命令行参数或聊天。
+2. 按书名或作者搜索。先列出当年阅读时长排行榜中匹配的书，再按最近阅读日期排列。年榜最多 10 条，未上榜不等于没读过。选中一本点「查单书累计时长」，查询的是历年合计，并非本年时长。`—` 表示未知或未查询。
+3. 双击上方候选加入书架，在下方调整顺序或移除。首页展示前 4 本，`/reading/` 展示全部。双击下方的书或点「书评与推荐」，可单独填写推荐理由、个人书评（纯文本，保留换行）。点「应用」暂存，随后点「保存到本地」才写入文件。只改书评不必先获取候选，但保存时仍需联网校验书籍是否公开。
+4. 保存时会核对所选书目，写入 `_data/reading.json` 和选中书籍的封面 `assets/reading/`。新书自动获取累计时长和资深会员推荐率；勾选「刷新全部时长和推荐率」可更新旧书。重新构建 Jekyll 后查看 `/reading/`。这一步不提交、不推送。
+
+个人内容以书籍 `id` 关联，重新排序、同步不会串书。`recommendation` 非空才进入「我推荐的」；`review` 非空才进入「我写过书评」。如果没有个人书评，且存在 `reader_summary`，则显示标注「读者书评 · AI 整理」的微信读书公开点评摘要。首批 4 本已整理；脚本不会自动生成个人观点或保存原始点评。**移除并保存会同时移除该书的书评与推荐理由**，如需保留，请先另存。
+
+选书窗口和命令行优先使用环境变量 `WEREAD_API_KEY`。在 Windows 上可执行 `python tools/update_reading.py configure`，按提示输入或更换密钥。它使用当前 Windows 用户的 DPAPI 加密保存到 `tools/.weread-key.dpapi`，该文件被 Git 忽略，整个 `tools/` 也被 Jekyll 排除。删除该文件可清除本地副本，不会撤销微信读书授权。换机器或换用户需重新配置，GitHub Actions 单独使用仓库 Secret。
+
+也可以直接使用命令行：
+
+```powershell
+python tools/update_reading.py list                       # 只读，默认前 12 本
+python tools/update_reading.py list --query 刘墉 --limit 0  # 匹配的全部候选
+python tools/update_reading.py select 3300198028 3300041796 # 按 ID 和顺序替换整个精选列表，示例为两本
+python tools/update_reading.py stats                      # 仅年度统计；省略 stats 效果相同
+python tools/update_reading.py sync                       # 年度统计 + 所有已选书的时长、状态、推荐率
+```
+
+选书只使用明确标为公开、分类可识别的数字 ID 电子书，排除教育学习、童书、少儿等分类。不要公开候选列表；分类可能不准，保存前仍需人工核对。未选书和最近阅读日期不写入公开数据。已选书展示历年累计时长、已读完标记和微信读书资深会员推荐率（非个人评分）；缺少相应数据时不展示。年度统计来自微信读书全年汇总（含听书），不是精选书目的时长合计。`stats` 不请求书架；`sync` 只更新已选书，不自动换书。若已展示的书后来改为私密，`sync` 会停止，请手动下架并检查已公开的封面与历史版本。接口字段见[微信读书官方说明包](https://cdn.weread.qq.com/skills/weread-skills.zip)的 `shelf.md`、`readdata.md`、`book.md` 和 `review.md`。
+
+**可选：每周刷新线上统计。** `.github/workflows/reading-pages.yml` 默认关闭。只有明确决定让 GitHub Actions 接管整个站点构建和发布时才启用：
+
+1. 工作流合入 `main` 后，在 GitHub 仓库 Settings → Secrets and variables → Actions 设置仓库 Secret `WEREAD_API_KEY`，再将 Pages → Source 切换为 GitHub Actions。
+2. 添加 Actions 仓库变量 `WEREAD_PAGES_ENABLED=true`，手动运行一次 `Pages with WeRead statistics`，检查 Pages 和书架。启用后每周一北京时间 07:17 计划触发，`main` 推送也会触发。定时执行可能延迟。
+3. 工作流用 `sync` 更新构建环境副本的年度和单书数据，不回写 Git、不自动选书。统计请求失败会阻止该次发布，线上保留上一版。要停用，请关闭变量并将 Pages 恢复为从 `main` 根目录部署；分支版本使用仓库内最后保存的统计。

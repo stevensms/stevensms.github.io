@@ -3,7 +3,7 @@ layout: default
 ---
 <article class="wrap post">
   <header class="post-head">
-    <a class="crumb" href="/writing/">所有文章</a>
+    <a class="crumb" href="/writing/">全部记录</a>
     <h1>{{ page.title | escape }}</h1>
     <div class="post-meta">
       <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%Y 年 %-m 月 %-d 日" }}</time>
@@ -22,5 +22,5 @@ layout: default
     {% if page.previous %}<a class="prev" href="{{ page.previous.url }}"><small>上一篇</small><span>{{ page.previous.title | escape }}</span></a>{% endif %}
     {% if page.next %}<a class="next" href="{{ page.next.url }}"><small>下一篇</small><span>{{ page.next.title | escape }}</span></a>{% endif %}
   </nav>
-  {% else %}<a class="crumb end-link" href="/writing/">返回写作</a>{% endif %}
+  {% else %}<a class="crumb end-link" href="/writing/">返回记录</a>{% endif %}
 </article>

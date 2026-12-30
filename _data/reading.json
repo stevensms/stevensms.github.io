@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-29",
+ "updated": "2026-12-30",
  "year": 2026,
  "read": "24本",
  "finished": "2本",
@@ -7,36 +7,52 @@
  "hours": 42,
  "current": [
   {
-   "title": "1号位思维",
-   "author": "刘向东  王得铭",
-   "cover": "/assets/reading/3300198028.jpg",
-   "link": "https://weread.qq.com/book-detail?type=1&v=7ba32010813abb3dag018356",
-   "finished": false,
-   "last_read": "2026-11-08"
+   "id": "24973430",
+   "title": "第一香",
+   "author": "江天雪意",
+   "cover": "/assets/reading/24973430.jpg",
+   "link": "https://weread.qq.com/book-detail?type=1&v=6ba322c0717d10766ba92c1",
+   "finished": true,
+   "reading_time": "8 小时 44 分钟",
+   "recommend_percent": "91.1%",
+   "reviewers": 1157,
+   "reader_summary": "有读者被两对恋人的命运牵着走，也有人把牛肉铺的故事读成了小店经营课。几种读法都绕不开老北平的街巷、吃食和手艺人的脾气。"
   },
   {
-   "title": "萤窗小语",
-   "author": "[美]刘墉",
-   "cover": "/assets/reading/3300041796.jpg",
-   "link": "https://weread.qq.com/book-detail?type=1&v=42f32610813ab76d3g0165b4",
+   "id": "841820",
+   "title": "苏东坡传：全二册",
+   "author": "林语堂",
+   "cover": "/assets/reading/841820.jpg",
+   "link": "https://weread.qq.com/book-detail?type=1&v=33b32e605cd85c33bc67dea",
    "finished": false,
-   "last_read": "2026-10-12"
+   "reading_time": "8 小时 31 分钟",
+   "recommend_percent": "73.8%",
+   "reviewers": 1044,
+   "reader_summary": "一则读者书评把目光放在苏轼一次次被贬之后：仕途屡遭挫折，他对眼前生活的兴致却始终没丢。沿着这条线读，诗词背后的日常也值得细看。"
   },
   {
-   "title": "说话的魅力",
-   "author": "[美]刘墉",
-   "cover": "/assets/reading/3300018077.jpg",
-   "link": "https://weread.qq.com/book-detail?type=1&v=01532e00813ab6d8fg017225",
+   "id": "3300055219",
+   "title": "最优解人生",
+   "author": "比尔·帕金斯",
+   "cover": "/assets/reading/3300055219.jpg",
+   "link": "https://weread.qq.com/book-detail?type=1&v=87b327c0813ab7c11g01944b",
    "finished": false,
-   "last_read": "2026-10-11"
+   "reading_time": "6 小时 16 分钟",
+   "recommend_percent": "69.4%",
+   "reviewers": 693,
+   "reader_summary": "有读者担心，等钱攒够了，想做的事已经过了最合适的年纪。也有人指出，书里的消费建议需要一定的经济余裕。哪些体验值得趁早，哪些可以再等等？"
   },
   {
-   "title": "我不是教你诈",
-   "author": "[美]刘墉",
-   "cover": "/assets/reading/3300018079.jpg",
-   "link": "https://weread.qq.com/book-detail?type=1&v=14232ed0813ab6d8fg019a70",
-   "finished": false,
-   "last_read": "2026-10-09"
+   "id": "912071",
+   "title": "吃掉那只青蛙：博恩·崔西的高效时间管理法则",
+   "author": "[美]博恩·崔西",
+   "cover": "/assets/reading/912071.jpg",
+   "link": "https://weread.qq.com/book-detail?type=1&v=bac328305deac7bac483585",
+   "finished": true,
+   "reading_time": "3 小时 22 分钟",
+   "recommend_percent": "72.2%",
+   "reviewers": 450,
+   "reader_summary": "有读者喜欢这本书的短章节，觉得读起来轻松，也提到有些观点反复出现。比起一次记住所有方法，挑几条实际试一试可能更有收获。"
   }
  ]
 }
