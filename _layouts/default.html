@@ -29,6 +29,7 @@ try {
       <a href="/writing/"{% if page.section == 'writing' %} aria-current="page"{% endif %}>记录</a>
       <a href="/works/"{% if page.section == 'works' %} aria-current="page"{% endif %}>作品</a>
       {% if site.data.reading.current.size > 0 %}<a href="/reading/"{% if page.section == 'reading' %} aria-current="page"{% endif %}>书架</a>{% endif %}
+      <a href="/ai-board/">榜单</a>
       <a href="/about/"{% if page.section == 'about' %} aria-current="page"{% endif %}>关于</a>
     </nav>
     <a class="switch" href="/vending/" data-vending aria-label="切换到小卖部" title="切换到售货机版">{% include icon.html name="vend" %}<span>小卖部</span></a>
