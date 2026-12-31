@@ -9,12 +9,7 @@ body_class: page-reading
 <div class="wrap library">
   <header class="page-head">
     <h1>{{ page.title }}</h1>
-    {% if shelf.read and shelf.read != '' %}
-    <p class="annual" title="微信读书年度统计，含听书{% if shelf.updated %}，截至 {{ shelf.updated | escape }}{% endif %}">
-      <span>{{ shelf.year }} 年读过 {{ shelf.read | escape }}{% if shelf.finished and shelf.finished != '' %}，读完 {{ shelf.finished | escape }}{% endif %}</span>
-      <span>{% if shelf.days and shelf.days != '' %}阅读 {{ shelf.days | escape }}{% if shelf.hours > 0 %}，{% endif %}{% endif %}{% if shelf.hours > 0 %}约 {{ shelf.hours }} 小时{% endif %}</span>
-    </p>
-    {% endif %}
+    {% if shelf.current.size > 0 %}<p>从我的微信读书书架上，挑了几本和你分享。</p>{% endif %}
   </header>
   {% if shelf.current.size > 0 %}
   <div class="shelf-tools" hidden>
@@ -64,5 +59,15 @@ body_class: page-reading
   <script src="/assets/reading.js" defer></script>
   {% else %}
   <p class="empty">书架上还没有书。</p>
+  {% endif %}
+  {% if shelf.read and shelf.read != '' %}
+  <footer class="shelf-foot">
+    <h2>{{ shelf.year }} 年的阅读</h2>
+    <p class="annual">
+      <span>读过 {{ shelf.read | replace: '本', ' 本' | escape }}{% if shelf.finished and shelf.finished != '' %}，读完 {{ shelf.finished | replace: '本', ' 本' | escape }}{% endif %}</span>
+      <span>{% if shelf.days and shelf.days != '' %}阅读 {{ shelf.days | replace: '天', ' 天' | escape }}{% if shelf.hours > 0 %}，{% endif %}{% endif %}{% if shelf.hours > 0 %}约 {{ shelf.hours }} 小时{% endif %}</span>
+    </p>
+    <small>微信读书全年统计，含听书{% if shelf.updated %}，截至 {{ shelf.updated | escape }}{% endif %}</small>
+  </footer>
   {% endif %}
 </div>

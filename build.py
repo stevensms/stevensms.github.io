@@ -3,7 +3,7 @@
 
 The main site (/, /writing/, /works/, /about/) is Jekyll: see _config.yml, _layouts/, _data/works.json.
 The old card-grid portal is archived under themes/portal (git tag theme-portal-v1).
-Switch buttons remember the choice in localStorage (key: steven-theme).
+Only direct links and the legacy /?theme=vending URL open this page.
 
 The catalog is generated from _data/works.json (groups / items / status) — the one source
 of truth shared with the main site; the vending page keeps no copy of its own. "featured"

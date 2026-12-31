@@ -26,6 +26,9 @@ defaults:
       layout: post
       section: writing
       body_class: page-post
+  - scope: { path: "vending" }
+    values:
+      sitemap: false
 exclude:
   - drafts
   - tools

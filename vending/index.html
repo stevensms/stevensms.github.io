@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Steven 的 AI 小卖部</title>
+<meta name="robots" content="noindex">
 <link rel="canonical" href="https://stevensms.github.io/">
 <meta name="description" content="小游戏、日常工具和 AI 实验，挑一格试试。标有「演示版」的作品使用示例数据或样图。">
 <meta name="theme-color" content="#d4231b">
@@ -369,7 +370,6 @@ async function vend(code){
 }
 const wait = ms => new Promise(r => setTimeout(r, ms));
 document.querySelectorAll("[data-theme-to]").forEach(b => b.addEventListener("click", () => {
-  try { localStorage.setItem("steven-theme", "portal"); } catch (e) {}
   location.href = "../";
 }));
 

@@ -21,8 +21,15 @@ body_class: page-list
     <h2 id="y{{ y.name }}">{{ y.name }}<small>{{ y.items.size }} 篇</small></h2>
     <ol class="archive">
       {% for post in y.items %}
-      <li data-summary="{{ post.summary | default: post.excerpt | strip_html | normalize_whitespace | truncate: 150 | escape }}">
-        <a href="{{ post.url }}"><time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%m.%d' }}</time><span>{{ post.title | escape }}{% if post.tags.size > 0 %}<small>{% for tag in post.tags %} #{{ tag | escape }}{% endfor %}</small>{% endif %}</span></a>
+      <li>
+        <a href="{{ post.url }}">
+          <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: '%m.%d' }}</time>
+          <div>
+            <h3>{{ post.title | escape }}</h3>
+            <p>{{ post.summary | default: post.excerpt | strip_html | normalize_whitespace | truncate: 150 | escape }}</p>
+            {% if post.tags.size > 0 %}<small>{% for tag in post.tags %} #{{ tag | escape }}{% endfor %}</small>{% endif %}
+          </div>
+        </a>
       </li>
       {% endfor %}
     </ol>
@@ -38,7 +45,7 @@ body_class: page-list
     document.querySelectorAll('.year').forEach(function (year) {
       let count = 0;
       year.querySelectorAll('li').forEach(function (post) {
-        post.hidden = !(post.textContent + ' ' + post.dataset.summary).toLowerCase().includes(q);
+        post.hidden = !post.textContent.toLowerCase().includes(q);
         if (!post.hidden) count++;
       });
       year.hidden = count === 0;
