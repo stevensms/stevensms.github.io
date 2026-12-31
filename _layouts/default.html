@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#10151d">
 <meta name="theme-color" content="#fafbfd">
 {% seo %}
 {% feed_meta %}
@@ -15,6 +17,7 @@ if (!location.hash && new URLSearchParams(location.search).get('theme') === 'ven
 <link rel="preload" href="/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
 {% unless page.layout == 'post' %}<link rel="preload" href="/fonts/noto-serif-sc-headings.woff2" as="font" type="font/woff2" crossorigin>{% endunless %}
 <link rel="stylesheet" href="/assets/site.css?v={{ site.time | date: '%s' }}">
+{% include appearance.html %}
 </head>
 <body class="{{ page.body_class | default: 'page' }}">
 <a class="skip" href="#main">跳到正文</a>
@@ -26,9 +29,12 @@ if (!location.hash && new URLSearchParams(location.search).get('theme') === 'ven
       <a href="/writing/"{% if page.section == 'writing' %} aria-current="page"{% endif %}>记录</a>
       <a href="/works/"{% if page.section == 'works' %} aria-current="page"{% endif %}>作品</a>
       {% if site.data.reading.current.size > 0 %}<a href="/reading/"{% if page.section == 'reading' %} aria-current="page"{% endif %}>书架</a>{% endif %}
-      <a href="{% if jekyll.environment == 'development' %}{{ site.url }}{% endif %}/ai-board/">榜单{% include icon.html name="out" %}</a>
       <a href="/about/"{% if page.section == 'about' %} aria-current="page"{% endif %}>关于</a>
     </nav>
+    <button class="scheme-toggle" type="button" aria-label="切换明暗模式">
+      {% include icon.html name="moon" %}
+      {% include icon.html name="sun" %}
+    </button>
   </div>
 </header>
 <main id="main">
@@ -38,6 +44,7 @@ if (!location.hash && new URLSearchParams(location.search).get('theme') === 'ven
   <div class="wrap foot-in">
     <span>© {{ site.time | date: "%Y" }} {{ site.author | escape }}</span>
     <span class="foot-links">
+      <button class="scheme-auto" type="button" title="恢复跟随系统的明暗设置" hidden>{% include icon.html name="monitor" %}跟随系统</button>
       <a href="/feed.xml">{% include icon.html name="rss" %}RSS 订阅</a>
       <a href="https://github.com/stevensms">{% include icon.html name="github" %}GitHub</a>
     </span>

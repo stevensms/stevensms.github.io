@@ -4,7 +4,7 @@
    "key": "A",
    "id": "games",
    "name": "游戏",
-   "note": "给孩子做的小游戏"
+   "note": "打开就能玩的小游戏"
   },
   {
    "key": "B",
@@ -16,7 +16,7 @@
    "key": "C",
    "id": "ai",
    "name": "AI 实验",
-   "note": "AI 驱动的产品，放的是演示版"
+   "note": "模型对比与产品演示"
   }
  ],
  "status": {
@@ -35,7 +35,7 @@
    "status": "try",
    "desc": "20 关四种玩法：恐龙接桥、鱼群规律、小鸟住窝、松鼠分松果。",
    "icon": "game",
-   "brief": "给孩子做的 20 关观察力游戏。",
+   "brief": "四种玩法，20 关观察力挑战。",
    "group": "A"
   },
   {
@@ -45,7 +45,7 @@
    "pkg": "fishcan",
    "href": "games/fish-game/",
    "status": "try",
-   "desc": "小朋友设计的游戏。和印鱼伙伴找小鱼、躲大鱼，挑战吃满 110 条。",
+   "desc": "和印鱼伙伴找小鱼、躲大鱼，挑战吃满 110 条。",
    "icon": "game",
    "group": "A"
   },
@@ -122,14 +122,15 @@
   },
   {
    "code": "C3",
-   "short": "补货中",
-   "name": "补货中",
-   "pkg": "",
-   "href": "",
-   "status": "soon",
-   "desc": "下一件作品还在做。",
+   "short": "AI 榜单",
+   "name": "AI 榜单与定价",
+   "pkg": "board",
+   "href": "ai-board/",
+   "status": "try",
+   "desc": "查看 Arena 各项排名，对比不同模型的价格、实测速度和延迟。",
+   "brief": "比较模型排名、价格和响应速度。",
    "group": "C"
   }
  ],
- "featured": ["A1", "B1", "B2", "B3", "C1"]
+ "featured": ["B1", "B2", "C3", "B3", "A1"]
 }

@@ -1,0 +1,65 @@
+<style id="dark-scheme" media="(prefers-color-scheme: dark)">
+:root{
+  color-scheme:dark;
+  --paper:#10151d; --ink:#e4eaf3; --text:#c0cbd9; --muted:#99a8bd;
+  --accent:#8eafff; --blue:#719fff; --soft:#1a2330; --line:#2b3646;
+  --bar:#10151df5; --field:#161e29; --pressed:#293952; --selection:#2e4873;
+  --dots:#324562; --underline:#8eafff66; --cover-edge:#bacded26; --shadow:#0005;
+}
+.intro img{mix-blend-mode:screen;filter:var(--ribbon-tone) invert(1) hue-rotate(180deg)}
+</style>
+<script>
+(() => {
+  const key = 'steven.appearance';
+  const sheet = document.getElementById('dark-scheme');
+  const system = matchMedia(sheet.media);
+  const bar = document.querySelector('meta[name="theme-color"][media]');
+  let preference = null;
+
+  function render() {
+    const scheme = preference || (system.matches ? 'dark' : 'light');
+    const media = preference ? (scheme === 'dark' ? 'all' : 'not all') : system.media;
+    sheet.media = media;
+    bar.media = media;
+    document.documentElement.dataset.scheme = scheme;
+    const toggle = document.querySelector('.scheme-toggle');
+    if (!toggle) return;
+    toggle.title = scheme === 'dark' ? '切换到浅色模式' : '切换到深色模式';
+    toggle.setAttribute('aria-label', toggle.title);
+    document.querySelector('.scheme-auto').hidden = !preference;
+  }
+
+  function restore() {
+    try {
+      const saved = localStorage.getItem(key);
+      preference = saved === 'dark' || saved === 'light' ? saved : null;
+    } catch {}
+    render();
+  }
+
+  function choose(scheme) {
+    preference = scheme;
+    try {
+      if (scheme) localStorage.setItem(key, scheme);
+      else localStorage.removeItem(key);
+    } catch {}
+    render();
+  }
+
+  restore();
+  document.addEventListener('DOMContentLoaded', () => {
+    render();
+    document.querySelector('.scheme-toggle').addEventListener('click', () => {
+      choose(document.documentElement.dataset.scheme === 'dark' ? 'light' : 'dark');
+    });
+    document.querySelector('.scheme-auto').addEventListener('click', () => choose(null));
+    system.addEventListener('change', render);
+    window.addEventListener('storage', event => {
+      if (event.key === key || event.key === null) restore();
+    });
+    window.addEventListener('pageshow', event => {
+      if (event.persisted) restore();
+    });
+  });
+})();
+</script>
