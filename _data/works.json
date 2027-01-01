@@ -62,15 +62,15 @@
   },
   {
    "code": "B1",
-   "short": "自由计时",
-   "name": "自由计时器",
+   "short": "最后一支烟",
+   "name": "我的最后一支烟",
    "pkg": "freecan",
    "href": "smoke/",
    "status": "try",
-   "desc": "从 2023 年 9 月 21 日起，一秒一秒往上数。罐子上就是今天的天数。",
+   "desc": "从 2023 年 9 月 21 日那支烟算起，戒烟到现在有多久了。一秒一秒往上数。",
    "icon": "hourglass",
-   "desc_html": "从 2023 年 9 月 21 日起，一秒一秒往上数。已经过去 <span class=\"free-days\">—</span> 天。",
-   "brief": "从 2023 年秋天开始，记录每一天。",
+   "desc_html": "从 2023 年 9 月 21 日那支烟算起，已经过去 <span class=\"free-days\">—</span> 天。",
+   "brief": "从 2023 年秋天起，记录没碰烟的日子。",
    "group": "B"
   },
   {
