@@ -56,6 +56,54 @@ class TestReading(unittest.TestCase):
                 reading.refresh("test")
             self.assertEqual(reading.snapshot(), self.original)
 
+    def test_sync_reuses_only_saved_annual_fields_and_refreshes_public_books(self):
+        saved = {"year": 2025, "updated": "2025-12-31", "read": "12本", "finished": "3本",
+                 "days": "60天", "hours": 42}
+        reading.save({**self.original, **saved, "private": "not for publication"})
+        self.shelf["books"] = [book(8)]
+        self.fetch.side_effect = [io.BytesIO(b"\xff\xd8\xff\xd9")]
+        self.annual["readStat"] = [{"stat": "读过", "counts": "1本"}]
+        with mock.patch.object(sys, "argv", ["update_reading.py", "sync"]), \
+             mock.patch.object(reading, "api_key", return_value="test"), \
+             mock.patch("sys.stderr", new_callable=io.StringIO) as warning, \
+             mock.patch("sys.stdout", new_callable=io.StringIO):
+            reading.main()
+        data = reading.snapshot()
+        self.assertEqual(data.pop("current")[0]["reading_time"], "2 小时 16 分钟")
+        self.assertEqual(data, saved)
+        self.assertIn("2025-12-31", warning.getvalue())
+
+    def test_sync_fallback_does_not_bypass_visibility_or_api_errors(self):
+        saved = {**self.original, "updated": "2025-12-31", "read": "1本", "finished": "0本",
+                 "days": "", "hours": 0}
+        reading.save(saved)
+        self.annual["readStat"] = []
+        self.shelf["books"] = [book(8, secret=1)]
+        with self.assertRaisesRegex(reading.ReadingError, "不在可展示列表"):
+            reading.select("test", ["8"], sync=True, allow_saved_annual=True)
+        self.api.assert_called_once_with("test", "/shelf/sync")
+        self.shelf["books"] = [book(8)]
+        with mock.patch.object(reading, "annual", side_effect=reading.ReadingError("offline")):
+            with self.assertRaisesRegex(reading.ReadingError, "offline"):
+                reading.select("test", ["8"], sync=True, allow_saved_annual=True)
+        with self.assertRaisesRegex(reading.ReadingError, "年度统计不完整"):
+            reading.select("test", ["8"], sync=True)  # Manual selection remains strict.
+        self.assertEqual(reading.snapshot(), saved)
+        self.fetch.assert_not_called()
+
+    def test_sync_requires_valid_dated_snapshot_if_totals_are_missing(self):
+        self.shelf["books"] = [book(8)]
+        self.annual["totalReadTime"] = None
+        saved = {**self.original, "updated": "2025-12-31", "read": "1本", "finished": "0本",
+                 "days": "", "hours": 0}
+        for bad in (self.original, {**saved, "year": 2024}, {**saved, "updated": "invalid"},
+                    {**saved, "finished": None}, {**saved, "hours": -1}):
+            with self.subTest(snapshot=bad):
+                reading.save(bad)
+                with self.assertRaisesRegex(reading.ReadingError, "年度统计不完整"):
+                    reading.select("test", ["8"], sync=True, allow_saved_annual=True)
+                self.assertEqual(reading.snapshot(), bad)
+
     def test_candidates_are_private_ranked_and_not_limited_to_recent(self):
         stats, rows = reading.candidates("test")
         self.assertEqual([row["id"] for row in rows], ["2", "1"])

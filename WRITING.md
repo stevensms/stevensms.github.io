@@ -167,5 +167,5 @@ python tools/update_reading.py sync                       # 年度统计 + 所�
 
 1. 工作流合入 `main` 后，在 GitHub 仓库 Settings → Secrets and variables → Actions 设置仓库 Secret `WEREAD_API_KEY`，再将 Pages → Source 切换为 GitHub Actions。
 2. 添加 Actions 仓库变量 `WEREAD_PAGES_ENABLED=true`，手动运行一次 `Pages with WeRead statistics`，检查 Pages 和书架。启用后每周一北京时间 07:17 计划触发，`main` 推送也会触发构建发布。定时执行可能延迟。
-3. 构建用 `sync` 更新构建环境副本的年度和单书数据；统计请求失败会阻止该次发布，线上保留上一版。要停用，请关闭变量并将 Pages 恢复为从 `main` 根目录部署；分支版本使用仓库内最后保存的统计。
+3. 构建用 `sync` 更新构建环境副本的年度和单书数据。仅当已选书通过公开性检查、年度请求成功但汇总字段不完整（例如年初），命令行 `sync` 才会警告并沿用 `_data/reading.json` 中有效的年度统计，保留原年份和截至日期，继续刷新单书数据。年度字段恢复后自动使用新统计。没有有效快照、已选书转为私密、授权或网络请求失败等情况仍会阻止发布，线上保留上一版；`stats`、手动选书不使用此回退。要停用，请关闭变量并将 Pages 恢复为从 `main` 根目录部署；分支版本使用仓库内最后保存的统计。
 4. 每周提名需另设变量 `WEREAD_SUGGEST_ENABLED=true`（默认关闭）：每周一会用 `suggest` 口径（近 30 天读完，或近 30 天读过且累计 ≥15 分钟）算一次新候选：有新增时自动开一个 `bookshelf-suggestion` Issue（每周最多 5 本；未处理的旧 Issue 不重复提名）。⚠️ 提名 Issue 在公开仓库中对所有人可见（含书名等细节），隐私展示方案确认前保持该开关关闭。在 Issue 下评论即可批准：`加 1 3`、`全部加`、`忽略 2`、`都不要`；仅仓库主本人（stevensms）的回复会被执行。批准后 `reading-apply.yml` 更新 `_data/reading.json` 和封面、以 github-actions[bot] 身份提交推送，并在同一流水线内构建上线；忽略记录保存在 `_data/reading-suggestions.json`（四周内不再提名），手动关闭提名 Issue 时未处理条目视为忽略。演练：手动运行 `Pages with WeRead statistics` 可填 `suggest_days=90`、`suggest_min_minutes=1`、`suggest_dry_run=true` 先看效果。

@@ -24,6 +24,10 @@ class ReadingError(Exception):
     pass
 
 
+class IncompleteAnnualStats(ReadingError):
+    """The annual request succeeded but lacks usable totals."""
+
+
 def local_key_path():
     return ROOT / "tools/.weread-key.dpapi"
 
@@ -121,7 +125,7 @@ def annual(key):
     counts = {item["stat"]: item.get("counts", "") for item in data.get("readStat") or []
               if isinstance(item, dict) and "stat" in item}
     if total is None or not all(re.fullmatch(r"\d+\s*本", str(counts.get(stat))) for stat in ("读过", "读完")):
-        raise ReadingError("年度统计不完整，已保留原数据。")
+        raise IncompleteAnnualStats("年度统计不完整，已保留原数据。")
     days = counts.get("阅读", "")
     stats = {"updated": today.isoformat(), "year": today.year,
              "read": counts["读过"], "finished": counts["读完"],
@@ -255,7 +259,22 @@ def identity(book):
     return book.get("id") or pathlib.Path(book["cover"]).stem
 
 
-def select(key, ids, *, notes=None, sync=False):
+def saved_annual(data):
+    """Only reuse public totals, keeping the original year and as-of date together."""
+    try:
+        updated = datetime.date.fromisoformat(data["updated"])
+    except (KeyError, TypeError, ValueError):
+        return None
+    if (updated.isoformat() != data["updated"] or updated > datetime.datetime.now(BEIJING).date()
+            or type(data.get("year")) is not int or data["year"] != updated.year
+            or type(data.get("hours")) is not int or data["hours"] < 0
+            or not all(re.fullmatch(r"\d+\s*本", str(data.get(k))) for k in ("read", "finished"))
+            or not re.fullmatch(r"(?:\d+\s*天)?", str(data.get("days")))):
+        return None
+    return {k: data[k] for k in ("year", "updated", "read", "finished", "days", "hours")}
+
+
+def select(key, ids, *, notes=None, sync=False, allow_saved_annual=False):
     if not ids or len(set(ids)) != len(ids):
         raise ReadingError("请至少选择一本书，不要重复选择。")
     original = snapshot()
@@ -263,7 +282,15 @@ def select(key, ids, *, notes=None, sync=False):
     books = shelf(key)
     if not all(book_id in books for book_id in ids):
         raise ReadingError("所选书籍已不在可展示列表，请重新获取书架。")
-    stats, _ = annual(key)
+    try:
+        stats, _ = annual(key)
+    except IncompleteAnnualStats:
+        if not (sync and allow_saved_annual) or ids != [identity(book) for book in original["current"]]:
+            raise
+        stats = saved_annual(original)
+        if stats is None:
+            raise
+        print(f"警告：年度统计不完整，沿用截至 {stats['updated']} 的统计。", file=sys.stderr)
     selected, covers = [], {}
     for book_id in ids:
         book = books[book_id]
@@ -342,7 +369,7 @@ def main():
         print(summary(select(key, args.ids)), "已保存到本地，未发布。")
     elif args.action == "sync":
         ids = [identity(book) for book in snapshot()["current"]]
-        print(summary(select(key, ids, sync=True)), f"已同步 {len(ids)} 本书。")
+        print(summary(select(key, ids, sync=True, allow_saved_annual=True)), f"已同步 {len(ids)} 本书。")
     else:
         print(summary(refresh(key)), "书架未变。")
 
